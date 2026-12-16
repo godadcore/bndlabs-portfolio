@@ -59,3 +59,39 @@ export function departmentsWithWork(projects) {
     list.some((project) => projectDiscipline(project) === department.slug)
   );
 }
+
+export function nextProjectInCategory(projects, project) {
+  const slug = String(project?.slug || "").trim();
+  if (!slug) return null;
+
+  const discipline = projectDiscipline(project);
+  const peers = (Array.isArray(projects) ? projects : []).filter(
+    (item) => item?.slug && projectDiscipline(item) === discipline
+  );
+  if (peers.length < 2) return null;
+
+  const index = peers.findIndex((item) => item.slug === slug);
+  if (index < 0) return null;
+
+  const next = peers[(index + 1) % peers.length];
+  if (!next?.slug || next.slug === slug) return null;
+  return next;
+}
+
+export function previousProjectInCategory(projects, project) {
+  const slug = String(project?.slug || "").trim();
+  if (!slug) return null;
+
+  const discipline = projectDiscipline(project);
+  const peers = (Array.isArray(projects) ? projects : []).filter(
+    (item) => item?.slug && projectDiscipline(item) === discipline
+  );
+  if (peers.length < 2) return null;
+
+  const index = peers.findIndex((item) => item.slug === slug);
+  if (index < 0) return null;
+
+  const previous = peers[(index - 1 + peers.length) % peers.length];
+  if (!previous?.slug || previous.slug === slug) return null;
+  return previous;
+}
