@@ -5,8 +5,9 @@ import ShareSection from "../../components/shared/ShareSection";
 import Footer from "../../components/layout/Footer";
 import Frame from "../../components/paper/Frame";
 import Seo from "../../components/seo/Seo";
-import { getDepartment, projectDiscipline } from "../../content/departments";
-import { displayImage, projectImage } from "../../lib/media";
+import { getDepartment, nextProjectInCategory, projectDiscipline } from "../../content/departments";
+import { displayImage, presentImage, projectImage } from "../../lib/media";
+import { buildProjectSchema, buildProjectSeoDescription, buildProjectSeoKeywords, projectPageTitle } from "../../lib/site";
 import { loadAllProjects, loadProjectBySlug } from "../../lib/projectData";
 import { highlightCodeHtml } from "../../components/blog-post/utils";
 import UniversalVideoViewport from "../../components/video/UniversalVideoViewport";
@@ -33,14 +34,14 @@ function cleanCopy(value) {
 function imageSrc(value, allowSample = false) {
   if (!value) return "";
   if (typeof value === "string") {
-    if (allowSample && value.includes("picsum.photos")) return value;
-    return displayImage(value);
+    if (allowSample && value.includes("picsum.photos")) return presentImage(value);
+    return presentImage(displayImage(value));
   }
   if (typeof value.src === "string") {
-    if (allowSample && value.src.includes("picsum.photos")) return value.src;
-    return displayImage(value.src);
+    if (allowSample && value.src.includes("picsum.photos")) return presentImage(value.src);
+    return presentImage(displayImage(value.src));
   }
-  if (value.asset?.url) return displayImage(value.asset.url);
+  if (value.asset?.url) return presentImage(displayImage(value.asset.url));
   if (value.image) return imageSrc(value.image, allowSample);
   return "";
 }
@@ -113,14 +114,15 @@ function realText(value) {
   return text;
 }
 
-function shotList(group, allowSample = false) {
+function shotList(group, allowSample = false, label = "") {
   const source = Array.isArray(group) ? group : group ? [group] : [];
   return source
-    .map((item) => ({
+    .map((item, index) => ({
       src: imageSrc(item, allowSample),
       alt: (() => {
         const text = realText(item?.alt || item?.caption);
-        return text && !/image\s*\d+$/i.test(text) ? text : "";
+        if (text && !/image\s*\d+$/i.test(text)) return text;
+        return label ? `${label} screenshot ${index + 1}` : "";
       })(),
     }))
     .filter((item) => item.src);
@@ -144,7 +146,7 @@ function blockFromSection(section, index) {
   const code = typeof section.code === "string" ? section.code.trim() : "";
   const language = realText(section.language);
   const video = videoView(section.video?.src || section.videoUrl || section.embedUrl || section.audio?.src);
-  const images = shotList(section.frames || section.images || section.image);
+  const images = shotList(section.frames || section.images || section.image, false, label || "Project");
   if (!label && !text && !code && !video && !images.length) return null;
   return {
     id: section.id || `part-${index + 1}`,
@@ -222,8 +224,9 @@ export default function ProjectStory({ slug }) {
   const hero = imageSrc(study.heroImage, allowSample) || projectImage(project);
   const discipline = getDepartment(projectDiscipline(project));
   const names = PARTS[discipline.slug] || PARTS["product-design"];
+  const shotLabel = plain(project.title);
   const seen = new Set(hero ? [hero] : []);
-  const takeShots = (group) => shotList(group, allowSample).filter((item) => {
+  const takeShots = (group) => shotList(group, allowSample, shotLabel).filter((item) => {
     if (!item.src || seen.has(item.src)) return false;
     seen.add(item.src);
     return true;
@@ -306,11 +309,10 @@ export default function ProjectStory({ slug }) {
     ? (study.prototypeUrl || project.prototypeUrl)
     : "";
   const softwareOrAi = discipline.slug === "software-engineering" || discipline.slug === "ai-machine-learning";
+  const graphicDesign = discipline.slug === "graphic-design";
   const buttons = [];
   if (softwareOrAi) {
     if (repositoryHref) buttons.push({ href: repositoryHref, label: "View on GitHub", external: true });
-    if (liveHref) buttons.push({ href: liveHref, label: "View live site", external: !liveHref.startsWith("/") });
-  } else if (productDesign) {
     if (liveHref) buttons.push({ href: liveHref, label: "View live site", external: !liveHref.startsWith("/") });
   } else if (discipline.slug === "video-clipping" && videos.length) {
     const film = videos[0];
@@ -323,16 +325,15 @@ export default function ProjectStory({ slug }) {
         rel: "noopener noreferrer",
       });
     }
+  } else if (productDesign || graphicDesign) {
+    if (prototypeHref) buttons.push({ href: prototypeHref, label: "View on Figma", external: true });
+    if (liveHref) buttons.push({ href: liveHref, label: "View live site", external: !liveHref.startsWith("/") });
   } else if (prototypeHref) {
     buttons.push({ href: prototypeHref, label: "View prototype", external: true });
   } else if (liveHref && !liveHref.startsWith("/")) {
     buttons.push({ href: liveHref, label: "View live site", external: true });
   }
-  const inDiscipline = projects.filter((item) => projectDiscipline(item) === discipline.slug);
-  const disciplineIndex = inDiscipline.findIndex((item) => item.slug === project.slug);
-  const next = disciplineIndex >= 0 && disciplineIndex < inDiscipline.length - 1
-    ? inDiscipline[disciplineIndex + 1]
-    : null;
+  const next = nextProjectInCategory(projects, project);
   const category = plain(project.category);
   const leadFilm = videos[0];
   const facts = (videoClip
@@ -352,7 +353,16 @@ export default function ProjectStory({ slug }) {
 
   return (
     <main className="bnd story">
-      <Seo title={`${plain(project.title)} | bndlabs`} description={summary} canonicalPath={`/work/${project.slug}`} />
+      <Seo
+        title={projectPageTitle(plain(project.title), plain(project.category))}
+        description={buildProjectSeoDescription({ ...project, summary, description: project.description || summary })}
+        keywords={buildProjectSeoKeywords(project)}
+        canonicalPath={`/work/${project.slug}`}
+        image={hero || undefined}
+        imageAlt={`${plain(project.title)} preview`}
+        type="article"
+        schema={buildProjectSchema(project)}
+      />
       <header className="wrap storyIntro">
         <BackMark to={`/work/${discipline.slug}`} label={discipline.title} />
         {project.sample ? <span className="sampleTag">SAMPLE</span> : null}
@@ -406,7 +416,7 @@ export default function ProjectStory({ slug }) {
         </div>
       ) : hero ? (
         <div className="wrap storyCover">
-          <Frame src={hero} alt="" variant="cover" />
+          <Frame src={hero} alt={`${plain(project.title)} cover`} variant="cover" fit="shot" priority />
         </div>
       ) : null}
 
@@ -496,7 +506,7 @@ export default function ProjectStory({ slug }) {
           {block.images?.length ? alternateRows(block.images).map((row) => (
             <div key={row.map((item) => item.src).join("-")} className={`storyImages is-${row.length}`}>
               {row.map((item) => (
-                <Frame key={item.src} src={item.src} alt={item.alt} variant="cover" />
+                <Frame key={item.src} src={item.src} alt={item.alt} variant="cover" fit="shot" />
               ))}
             </div>
           )) : null}
@@ -510,18 +520,20 @@ export default function ProjectStory({ slug }) {
         iconWeight="regular"
       />
 
-      {next ? (
-        <section className="wrap storyNext">
-          <h2>Next project</h2>
-          <Link to={`/work/${next.slug}`}>
-            {projectImage(next) ? (
-              <Frame src={projectImage(next)} alt="" variant="next" />
-            ) : null}
-            <strong>{plain(next.title)}</strong>
-          </Link>
-          <Link className="liquid is-solid" to="/contact">Contact</Link>
-        </section>
-      ) : null}
+      <section className="wrap storyNext">
+        {next ? (
+          <>
+            <h2>Next project</h2>
+            <Link to={`/work/${next.slug}`}>
+              {projectImage(next) ? (
+                <Frame src={projectImage(next)} alt={`${plain(next.title)} preview`} variant="next" />
+              ) : null}
+              <strong>{plain(next.title)}</strong>
+            </Link>
+          </>
+        ) : null}
+        <Link className="liquid is-solid" to="/contact">Contact</Link>
+      </section>
       <Footer />
     </main>
   );
