@@ -326,7 +326,7 @@ export default function ProjectStory({ slug }) {
       });
     }
   } else if (productDesign || graphicDesign) {
-    if (prototypeHref) buttons.push({ href: prototypeHref, label: "View on Figma", external: true });
+    if (prototypeHref) buttons.push({ href: prototypeHref, label: "View prototype", external: true });
     if (liveHref) buttons.push({ href: liveHref, label: "View live site", external: !liveHref.startsWith("/") });
   } else if (prototypeHref) {
     buttons.push({ href: prototypeHref, label: "View prototype", external: true });
