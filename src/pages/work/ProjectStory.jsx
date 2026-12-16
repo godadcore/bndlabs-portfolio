@@ -328,6 +328,7 @@ export default function ProjectStory({ slug }) {
   } else if (productDesign || graphicDesign) {
     if (prototypeHref) buttons.push({ href: prototypeHref, label: "View prototype", external: true });
     if (liveHref) buttons.push({ href: liveHref, label: "View live site", external: !liveHref.startsWith("/") });
+    if (repositoryHref) buttons.push({ href: repositoryHref, label: "View on GitHub", external: true });
   } else if (prototypeHref) {
     buttons.push({ href: prototypeHref, label: "View prototype", external: true });
   } else if (liveHref && !liveHref.startsWith("/")) {
