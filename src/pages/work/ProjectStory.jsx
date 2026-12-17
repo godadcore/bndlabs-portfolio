@@ -1,17 +1,28 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import BackMark from "../../components/shared/BackMark";
-import ShareSection from "../../components/shared/ShareSection";
 import Footer from "../../components/layout/Footer";
 import Frame from "../../components/paper/Frame";
+import SectionDivider from "../../components/motion/SectionDivider";
+import CommentSheet from "../../components/motion/CommentSheet";
+import ShareSheet from "../../components/motion/ShareSheet";
 import Seo from "../../components/seo/Seo";
-import { getDepartment, nextProjectInCategory, projectDiscipline } from "../../content/departments";
+import { getDepartment, projectDiscipline } from "../../content/departments";
+import { bookCallHref } from "../../lib/bookCall";
 import { displayImage, presentImage, projectImage } from "../../lib/media";
-import { buildProjectSchema, buildProjectSeoDescription, buildProjectSeoKeywords, projectPageTitle } from "../../lib/site";
+import { fetchLikeCount, getLikeState, toggleLike } from "../../lib/reactions";
+import {
+  CONTACT_EMAIL,
+  SITE_URL,
+  buildProjectSchema,
+  buildProjectSeoDescription,
+  buildProjectSeoKeywords,
+  projectPageTitle,
+} from "../../lib/site";
 import { loadAllProjects, loadProjectBySlug } from "../../lib/projectData";
 import { highlightCodeHtml } from "../../components/blog-post/utils";
 import UniversalVideoViewport from "../../components/video/UniversalVideoViewport";
 import { viewportRecord } from "../../components/video/videoUtils";
+import "../../styles/case-study.css";
 
 function plain(value) {
   if (!value) return "";
@@ -29,6 +40,11 @@ function cleanCopy(value) {
   const text = plain(value);
   if (/^Research focused on/i.test(text)) return "";
   return text;
+}
+
+function firstSentence(text) {
+  const match = String(text || "").match(/^(.+?[.!?])(?:\s+|$)/);
+  return match ? match[1] : "";
 }
 
 function imageSrc(value, allowSample = false) {
@@ -57,23 +73,6 @@ function yearOf(project) {
   const parsed = new Date(raw);
   if (!raw || Number.isNaN(parsed.getTime())) return "";
   return String(parsed.getUTCFullYear());
-}
-
-function rowSizes(count, perRow) {
-  if (count <= perRow) return [count];
-  const sizes = [];
-  let left = count;
-  while (left > 0) {
-    if (left === perRow + 1) {
-      const first = Math.ceil(left / 2);
-      sizes.push(first, left - first);
-      break;
-    }
-    const take = Math.min(perRow, left);
-    sizes.push(take);
-    left -= take;
-  }
-  return sizes;
 }
 
 function alternateRows(images) {
@@ -174,7 +173,11 @@ export default function ProjectStory({ slug }) {
   const [project, setProject] = useState(null);
   const [projects, setProjects] = useState([]);
   const [state, setState] = useState("loading");
+  const [liked, setLiked] = useState(false);
+  const [likeCount, setLikeCount] = useState(0);
+  const [shareOpen, setShareOpen] = useState(false);
   const leadRef = useRef(null);
+  const likeKey = `case-${slug}`;
 
   useEffect(() => {
     let active = true;
@@ -192,6 +195,21 @@ export default function ProjectStory({ slug }) {
       active = false;
     };
   }, [slug]);
+
+  useEffect(() => {
+    let active = true;
+    const local = getLikeState(likeKey);
+    setLiked(local.liked);
+    setLikeCount(local.count);
+    fetchLikeCount(likeKey).then((state) => {
+      if (!active) return;
+      setLiked(state.liked);
+      setLikeCount(state.count);
+    });
+    return () => {
+      active = false;
+    };
+  }, [likeKey]);
 
   if (state === "loading") {
     return (
@@ -243,7 +261,7 @@ export default function ProjectStory({ slug }) {
   const problems = (Array.isArray(study.problems) ? study.problems : [])
     .map((item) => ({ title: realText(item.title), text: realText(item.description) }))
     .filter((item) => item.title || item.text);
-  if (problems.length) addBlock({ id: "problem", label: "Problem", items: problems });
+  if (problems.length) addBlock({ id: "problem", label: "The challenge", items: problems });
   const productDesign = discipline.slug === "product-design";
   addBlock({ id: "research", label: names.research, text: realText(study.researchText), images: takeShots(study.researchImages), reading: true });
   if (!productDesign) {
@@ -326,215 +344,313 @@ export default function ProjectStory({ slug }) {
       });
     }
   } else if (productDesign || graphicDesign) {
-    if (prototypeHref) buttons.push({ href: prototypeHref, label: "View prototype", external: true });
+    if (prototypeHref) buttons.push({ href: prototypeHref, label: "View Figma prototype", external: true });
     if (liveHref) buttons.push({ href: liveHref, label: "View live site", external: !liveHref.startsWith("/") });
     if (repositoryHref) buttons.push({ href: repositoryHref, label: "View on GitHub", external: true });
   } else if (prototypeHref) {
-    buttons.push({ href: prototypeHref, label: "View prototype", external: true });
+    buttons.push({ href: prototypeHref, label: "View Figma prototype", external: true });
   } else if (liveHref && !liveHref.startsWith("/")) {
     buttons.push({ href: liveHref, label: "View live site", external: true });
   }
-  const next = nextProjectInCategory(projects, project);
   const category = plain(project.category);
   const leadFilm = videos[0];
-  const facts = (videoClip
+  const title = plain(project.title);
+  const deck = plain(study.headline || study.tagline || study.heroTitle);
+  const icon = imageSrc(study.icon || study.appIcon || project.icon, allowSample);
+  const tags = [category, plain(project.tag1), plain(project.tag2)].filter(Boolean)
+    .filter((tag, index, all) => all.findIndex((item) => item.toLowerCase() === tag.toLowerCase()) === index)
+    .slice(0, 4);
+  const industry = plain(study.industry) || category || discipline.title;
+  const projectType = plain(study.projectType || study.type) || (project.sample ? "Sample case study" : "Client / personal work");
+  const status = plain(study.status) || (project.sample ? "Sample" : "Shipped");
+  const meta = (videoClip
     ? [
         leadFilm?.provider ? ["Platform", plain(leadFilm.provider)] : null,
         leadFilm?.duration ? ["Duration", plain(leadFilm.duration)] : null,
+        ["Industry", industry],
+        role.length ? ["Role", role.join(", ")] : ["Role", "Product · Design"],
         year ? ["Year", year] : null,
-        category ? ["Category", category] : null,
+        ["Status", status],
       ]
     : [
+        ["Industry", industry],
+        role.length ? ["Role", role.join(", ")] : ["Role", "Product Designer, UI/UX"],
+        ["Project type", projectType],
         year ? ["Year", year] : null,
-        category ? ["Category", category] : null,
-        role.length ? ["Role", role.join(", ")] : null,
-        tools.length ? ["Tools", tools.join(", ")] : null,
+        ["Status", status],
+        tools.length ? ["Tools", tools.slice(0, 4).join(", ")] : null,
       ]
   ).filter(Boolean);
 
+  const more = projects
+    .filter((item) => item.slug !== project.slug && projectImage(item))
+    .sort((a, b) => {
+      const same = Number(projectDiscipline(b) === discipline.slug) - Number(projectDiscipline(a) === discipline.slug);
+      if (same) return same;
+      return Number(Boolean(b.featured)) - Number(Boolean(a.featured));
+    })
+    .slice(0, 3);
+
+  const onAppreciate = () => {
+    const state = toggleLike(likeKey);
+    setLiked(state.liked);
+    setLikeCount(state.count);
+  };
+
   return (
-    <main className="bnd story">
+    <main className="bnd geoPack casePage">
       <Seo
-        title={projectPageTitle(plain(project.title), plain(project.category))}
+        title={projectPageTitle(title, category)}
         description={buildProjectSeoDescription({ ...project, summary, description: project.description || summary })}
         keywords={buildProjectSeoKeywords(project)}
         canonicalPath={`/work/${project.slug}`}
         image={hero || undefined}
-        imageAlt={`${plain(project.title)} preview`}
+        imageAlt={`${title} preview`}
         type="article"
         schema={buildProjectSchema(project)}
       />
-      <header className="wrap storyIntro">
-        <BackMark to={`/work/${discipline.slug}`} label={discipline.title} />
-        {project.sample ? <span className="sampleTag">SAMPLE</span> : null}
-        <h1>{plain(project.title)}</h1>
-        {blocks.length > 1 && !videoClip ? (
-          <nav className="storyIndex" aria-label="On this project">
-            {blocks.map((block) => (
-              <a key={block.id} href={`#${block.id}`}>{block.label}</a>
-            ))}
-          </nav>
-        ) : null}
-        {summary ? <p className="lead">{summary}</p> : null}
-        {facts.length ? (
-          <dl className="facts">
-            {facts.map(([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : null}
-        {buttons.length ? (
-          <div className="storyActions">
-            {buttons.map((button) => (
-              button.action ? (
-                <button key={button.label} type="button" className="liquid is-solid" onClick={button.action}>
-                  {button.label}
-                </button>
-              ) : (
+
+      <div className="csWrap">
+        <nav className="csCrumbs" aria-label="Breadcrumb">
+          <Link to="/">Home</Link>
+          <span aria-hidden>/</span>
+          <Link to="/work">Work</Link>
+          <span aria-hidden>/</span>
+          <span className="is-here">{title}</span>
+        </nav>
+
+        <header className="csHero">
+          <div className="csIndex" aria-label="Project index">
+            <span className="is-band">Case study</span>
+            <span>{discipline?.title || "Work"}</span>
+            {status ? (
+              <span className={/^(live|shipped)$/i.test(status) ? "is-live" : undefined}>{status}</span>
+            ) : null}
+            {year ? <span>{year}</span> : null}
+          </div>
+          <p className="csName">
+            {icon ? <img src={icon} alt="" width={28} height={28} /> : null}
+            {deck || category || "Selected work"}
+          </p>
+          <h1 className="csTitle">{title}</h1>
+          {summary ? <p className="csSub">{summary}</p> : null}
+          {tags.length ? (
+            <ul className="csTags">
+              {tags.map((tag) => (
+                <li key={tag}>{tag}</li>
+              ))}
+            </ul>
+          ) : null}
+          {meta.length ? (
+            <dl className="csMeta">
+              {meta.map(([label, value]) => {
+                const live = /^(live|shipped)$/i.test(String(value));
+                return (
+                  <div key={label} className={live ? "is-live" : undefined}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                );
+              })}
+            </dl>
+          ) : null}
+          {buttons.length ? (
+            <div className="csActions">
+              {buttons.map((button) => (
                 <a
                   key={button.label}
                   className="liquid is-solid"
                   href={button.href}
                   {...(button.external ? { target: "_blank", rel: button.rel || "noreferrer" } : {})}
+                  data-cursor="hover"
                 >
                   {button.label}
                 </a>
-              )
-            ))}
-          </div>
-        ) : null}
-        {project.sample && repositoryHref ? (
-          <p className="storyCredit">Repository link points to a public reference project, not my own code.</p>
-        ) : null}
-      </header>
+              ))}
+            </div>
+          ) : null}
+          {project.sample && repositoryHref ? (
+            <p className="csSub">Repository link points to a public reference project, not my own code.</p>
+          ) : null}
+        </header>
+      </div>
 
       {videoClip && videos[0] ? (
-        <div className="wrap storyCover">
+        <div className="csCover">
           <Clip record={videos[0]} index={0} leadRef={leadRef} />
         </div>
       ) : hero ? (
-        <div className="wrap storyCover">
-          <Frame src={hero} alt={`${plain(project.title)} cover`} variant="cover" fit="shot" priority />
+        <div className="csCover">
+          <Frame src={hero} alt={`${title} cover`} variant="cover" fit="shot" priority />
         </div>
       ) : null}
 
-      {blocks.map((block) => (
-        <section key={block.id} id={block.id} className={`wrap storyBlock${block.reading ? " is-reading" : ""}`}>
-          <h2>{block.label}</h2>
-          {block.text ? (
-            block.id === "research" ? (
-              <div className="storyNote">
-                <span>Findings</span>
-                {(() => {
-                  const split = block.text.match(/^(.+?[.!?])\s+([\s\S]+)$/);
-                  return split ? <><strong>{split[1]}</strong><p>{split[2]}</p></> : <p>{block.text}</p>;
-                })()}
+      <SectionDivider />
+
+      {blocks.map((block, index) => (
+        <div key={block.id}>
+          <section id={block.id} className="csSec csWrap">
+            <div className="csRow">
+              <h3 className="csK" data-n={String(index + 1).padStart(2, "0")}>{block.label}</h3>
+              <div className="csV">
+                {block.text ? (
+                  (() => {
+                    const lead = firstSentence(block.text);
+                    const rest = lead && block.text.length > lead.length
+                      ? block.text.slice(lead.length).trim()
+                      : "";
+                    return (
+                      <>
+                        {lead ? <p className="csLead">{lead}</p> : null}
+                        {rest ? <p>{rest}</p> : !lead ? <p>{block.text}</p> : null}
+                      </>
+                    );
+                  })()
+                ) : null}
+
+                {block.id === "problem" && block.items?.length ? (
+                  <ul className="csProblems">
+                    {block.items.map((item, itemIndex) => (
+                      <li key={`${item.title}-${item.text}`}>
+                        <span>{String(itemIndex + 1).padStart(2, "0")}</span>
+                        {item.title ? <strong>{item.title}</strong> : null}
+                        {item.text ? <p>{item.text}</p> : null}
+                      </li>
+                    ))}
+                  </ul>
+                ) : block.items?.length ? (
+                  <ul className={block.summary ? "csResults" : "csProblems"}>
+                    {block.items.map((item) => (
+                      <li key={`${item.title}-${item.text}`}>
+                        {item.title ? <strong>{item.title}</strong> : null}
+                        {item.text ? <p>{item.text}</p> : null}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+
+                {block.code ? (
+                  <div className="storyCode">
+                    {block.language ? <span className="storyCodeLang">{block.language}</span> : null}
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        navigator.clipboard?.writeText(block.code);
+                        event.currentTarget.textContent = "Copied";
+                      }}
+                    >
+                      Copy
+                    </button>
+                    <pre><code dangerouslySetInnerHTML={{ __html: highlightCodeHtml(block.code) }} /></pre>
+                  </div>
+                ) : null}
+
+                {block.video?.kind === "embed" ? (
+                  <div className="storyPlayer">
+                    <iframe src={block.video.src} title={block.label} allow="fullscreen" allowFullScreen />
+                  </div>
+                ) : null}
+                {block.video?.kind === "file" ? (
+                  <div className="storyPlayer">
+                    <video src={block.video.src} controls playsInline preload="metadata" />
+                  </div>
+                ) : null}
+                {block.videoRecords?.length ? (
+                  <>
+                    <Clip record={block.videoRecords[0]} index={0} leadRef={leadRef} />
+                    {block.videoRecords.length > 1 ? (
+                      <div className="storyClips">
+                        {block.videoRecords.slice(1).map((record, recordIndex) => (
+                          <Clip key={viewportRecord(record, recordIndex + 1).id} record={record} index={recordIndex + 1} />
+                        ))}
+                      </div>
+                    ) : null}
+                  </>
+                ) : null}
               </div>
-            ) : <p>{block.text}</p>
-          ) : null}
-          {block.id === "problem" && block.items?.length ? (
-            <div className={`storyProblems is-${Math.max(...rowSizes(block.items.length, 3))}`}>
-              {(() => {
-                let start = 0;
-                return rowSizes(block.items.length, 3).map((size) => {
-                  const items = block.items.slice(start, start + size);
-                  const rowStart = start;
-                  start += size;
-                  return (
-                    <ol key={items.map((item) => item.title).join("-")}>
-                      {items.map((item, index) => (
-                        <li key={`${item.title}-${item.text}`}>
-                          <span>{String(rowStart + index + 1).padStart(2, "0")}</span>
-                          {item.title ? <strong>{item.title}</strong> : null}
-                          {item.text ? <p>{item.text}</p> : null}
-                        </li>
-                      ))}
-                    </ol>
-                  );
-                });
-              })()}
             </div>
-          ) : block.items?.length ? (
-            <ul className={block.summary ? "storySummary" : "storyList"}>
-              {block.items.map((item) => (
-                <li key={`${item.title}-${item.text}`}>
-                  {item.title ? <strong>{item.title}</strong> : null}
-                  {item.text ? <p>{item.text}</p> : null}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          {block.code ? (
-            <div className="storyCode">
-              {block.language ? <span className="storyCodeLang">{block.language}</span> : null}
-              <button
-                type="button"
-                onClick={(event) => {
-                  navigator.clipboard?.writeText(block.code);
-                  event.currentTarget.textContent = "Copied";
-                }}
-              >
-                Copy
-              </button>
-              <pre><code dangerouslySetInnerHTML={{ __html: highlightCodeHtml(block.code) }} /></pre>
-            </div>
-          ) : null}
-          {block.video?.kind === "embed" ? (
-            <div className="storyPlayer">
-              <iframe src={block.video.src} title={block.label} allow="fullscreen" allowFullScreen />
-            </div>
-          ) : null}
-          {block.video?.kind === "file" ? (
-            <div className="storyPlayer">
-              <video src={block.video.src} controls playsInline preload="metadata" />
-            </div>
-          ) : null}
-          {block.videoRecords?.length ? (
-            <>
-              <Clip record={block.videoRecords[0]} index={0} leadRef={leadRef} />
-              {block.videoRecords.length > 1 ? (
-                <div className="storyClips">
-                  {block.videoRecords.slice(1).map((record, index) => (
-                    <Clip key={viewportRecord(record, index + 1).id} record={record} index={index + 1} />
-                  ))}
-                </div>
-              ) : null}
-            </>
-          ) : null}
-          {block.images?.length ? alternateRows(block.images).map((row) => (
-            <div key={row.map((item) => item.src).join("-")} className={`storyImages is-${row.length}`}>
-              {row.map((item) => (
-                <Frame key={item.src} src={item.src} alt={item.alt} variant="cover" fit="shot" />
-              ))}
-            </div>
-          )) : null}
-        </section>
+
+            {block.images?.length ? alternateRows(block.images).map((row) => (
+              <div key={row.map((item) => item.src).join("-")} className={`csImages is-${row.length}`}>
+                {row.map((item) => (
+                  <Frame key={item.src} src={item.src} alt={item.alt} variant="cover" fit="shot" />
+                ))}
+              </div>
+            )) : null}
+          </section>
+          {index < blocks.length - 1 ? <SectionDivider /> : null}
+        </div>
       ))}
 
-      <ShareSection
-        className="wrap storyShare"
-        path={`/work/${project.slug}`}
-        shareTitle={plain(project.title)}
-        iconWeight="regular"
-      />
+      <SectionDivider />
 
-      <section className="wrap storyNext">
-        {next ? (
-          <>
-            <h2>Next project</h2>
-            <Link to={`/work/${next.slug}`}>
-              {projectImage(next) ? (
-                <Frame src={projectImage(next)} alt={`${plain(next.title)} preview`} variant="next" />
-              ) : null}
-              <strong>{plain(next.title)}</strong>
-            </Link>
-          </>
+      <section className="csEnd csWrap">
+        <div className="csTalk">
+          <p>Building something similar? Let’s talk.</p>
+          <div className="csTalkActs">
+            <a className="liquid is-solid" href={bookCallHref()} target="_blank" rel="noreferrer" data-cursor="hover">
+              Book a call
+            </a>
+            <a className="liquid is-line" href={`mailto:${CONTACT_EMAIL}`} data-cursor="hover">
+              Email me
+            </a>
+          </div>
+        </div>
+
+        <div className="csLove">
+          <span className="csLoveIc" aria-hidden="true">♥</span>
+          <div className="csLoveTxt">
+            <strong>Enjoyed this one?</strong>
+            <span>Tap appreciate so I know, or share it with someone who’d like it.</span>
+          </div>
+          <div className="csLoveActs">
+            <button
+              type="button"
+              className={`liquid is-solid${liked ? " is-on" : ""}`}
+              aria-pressed={liked}
+              onClick={onAppreciate}
+              data-cursor="hover"
+            >
+              ♥ Appreciate {likeCount}
+            </button>
+            <button type="button" className="liquid is-line" onClick={() => setShareOpen(true)} data-cursor="hover">
+              Share
+            </button>
+          </div>
+        </div>
+
+        <CommentSheet target={likeKey} title="Comments on this project" />
+
+        {more.length ? (
+          <div className="csMore">
+            <div className="csMoreHead">
+              <h2>More work</h2>
+              <Link className="liquid is-line" to="/work" data-cursor="hover">All work</Link>
+            </div>
+            <div className="csMoreGrid">
+              {more.map((item) => (
+                <Link key={item.slug} className="csMoreCard" to={`/work/${item.slug}`} data-cursor="hover">
+                  <span className="csMoreShot">
+                    <img src={projectImage(item)} alt="" loading="lazy" />
+                  </span>
+                  <b>{plain(item.title)}</b>
+                  <em>{plain(item.category) || getDepartment(projectDiscipline(item))?.title || "Work"}</em>
+                </Link>
+              ))}
+            </div>
+          </div>
         ) : null}
-        <Link className="liquid is-solid" to="/contact">Contact</Link>
       </section>
+
+      {shareOpen ? (
+        <ShareSheet
+          title={title}
+          url={`${SITE_URL}/work/${project.slug}`}
+          image={hero}
+          onClose={() => setShareOpen(false)}
+        />
+      ) : null}
+
       <Footer />
     </main>
   );

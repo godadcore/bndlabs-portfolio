@@ -18,6 +18,7 @@
 body {
   background: var(--bg) var(--paper-img);
   background-size: 700px;
+  background-blend-mode: soft-light;
   color: var(--text);
 }
 
@@ -30,7 +31,7 @@ body::after {
   background: var(--grain-img);
   background-size: 260px;
   mix-blend-mode: multiply;
-  opacity: 0.22;
+  opacity: 0.045;
 }
 
 .bnd {
@@ -40,8 +41,8 @@ body::after {
 }
 
 [data-theme="dark"] body::after {
-  mix-blend-mode: screen;
-  opacity: 0.22;
+  mix-blend-mode: soft-light;
+  opacity: 0.035;
 }
 
 .shell,
@@ -554,34 +555,46 @@ header.siteNav .menuToggle:focus-visible {
 }
 
 .story .paperFrame.is-cover {
-  width: max-content;
+  width: 100%;
   max-width: 100%;
 }
 
 .story .paperFrame.is-cover .paperStage {
-  width: max-content;
+  width: 100%;
   max-width: 100%;
 }
 
 .story .paperFrame.is-cover .paperMat {
   padding: 0;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
 }
 
 .story .paperFrame.is-cover .paperMat img {
-  width: auto;
-  height: auto;
-  max-width: min(920px, calc(100vw - clamp(20px, 5vw, 56px) * 2 - 4px));
-  max-height: 440px;
-  object-fit: contain;
-  background: transparent;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: center;
+  background: var(--surface);
 }
 
-.storyPager .paperFrame.is-next .paperMat img {
+.storyPager .paperFrame.is-next .paperMat,
+.story .paperFrame.is-next .paperMat {
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+}
+
+.storyPager .paperFrame.is-next .paperMat img,
+.story .paperFrame.is-next .paperMat img {
   width: 100%;
-  height: 240px;
-  max-height: 240px;
+  height: 100%;
+  max-width: none;
+  max-height: none;
   object-fit: cover;
-  background: transparent;
+  object-position: center;
+  background: var(--surface);
 }
 
 .paperFrame.is-next {
@@ -1031,10 +1044,36 @@ header.siteNav .menuToggle:focus-visible {
   outline-offset: 2px;
 }
 
+.contactCopy .formTrap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.contactCopy .formCheck {
+  min-height: 0;
+}
+
 .contactAside {
   display: grid;
   gap: 20px;
   align-content: start;
+}
+
+.contactAside .paperFrame.is-cover,
+.contactAside .paperFrame.is-cover .paperStage,
+.contactAside .paperFrame.is-cover .paperMat {
+  width: min(420px, 100%);
+}
+
+.contactAside .paperFrame.is-cover .paperMat img {
+  width: 100%;
+  height: auto;
+  max-height: min(62vh, 520px);
+  object-fit: contain;
+  object-position: center top;
 }
 
 .contactMail {
@@ -1087,7 +1126,9 @@ header.siteNav .menuToggle:focus-visible {
 .homeAbout .actions .is-solid,
 .contactCopy .is-solid,
 .story .is-solid,
-.pageIntro .is-solid {
+.pageIntro .is-solid,
+.geoPack .liquid.is-solid,
+.aboutPage .liquid.is-solid {
   background: var(--text);
   color: var(--bg);
 }
@@ -1099,7 +1140,11 @@ header.siteNav .menuToggle:focus-visible {
 .story .liquid:hover,
 .story .liquid:focus-visible,
 .pageIntro .liquid:hover,
-.pageIntro .liquid:focus-visible {
+.pageIntro .liquid:focus-visible,
+.geoPack .liquid:hover,
+.geoPack .liquid:focus-visible,
+.aboutPage .liquid:hover,
+.aboutPage .liquid:focus-visible {
   color: var(--on-accent);
   box-shadow: 4px 4px 0 var(--accent);
 }
@@ -1111,7 +1156,11 @@ header.siteNav .menuToggle:focus-visible {
 .story .liquid:hover::before,
 .story .liquid:focus-visible::before,
 .pageIntro .liquid:hover::before,
-.pageIntro .liquid:focus-visible::before {
+.pageIntro .liquid:focus-visible::before,
+.geoPack .liquid:hover::before,
+.geoPack .liquid:focus-visible::before,
+.aboutPage .liquid:hover::before,
+.aboutPage .liquid:focus-visible::before {
   transform: scaleX(1);
 }
 
@@ -1152,7 +1201,8 @@ header.siteNav .menuToggle:focus-visible {
 }
 
 .storyCover {
-  display: block;
+  display: flex;
+  justify-content: center;
   width: 100%;
   box-sizing: border-box;
   margin-top: var(--space-7);
@@ -1486,7 +1536,8 @@ header.siteNav .menuToggle:focus-visible {
 .story .storyImages {
   display: grid;
   grid-template-columns: 1fr;
-  justify-content: stretch;
+  justify-content: center;
+  justify-items: center;
   align-items: start;
   box-sizing: border-box;
   gap: var(--space-6);
@@ -1772,9 +1823,9 @@ header.siteNav .menuToggle:focus-visible {
     max-width: none;
   }
 
-  .storyImages {
-    flex-direction: column;
-    align-items: center;
+  .story .storyImages,
+  .story .storyImages.is-2 {
+    grid-template-columns: 1fr;
   }
 
   .contactCopy .liquid,
@@ -2121,23 +2172,70 @@ main.bnd:has(.pageIntro) {
 
 .story .storyCover > .paperFrame,
 .story .storyImages > .paperFrame,
-.story .storyNext .paperFrame,
 .story .paperFrame.is-cover,
-.story .paperFrame.is-next,
 .story .paperFrame.is-cover .paperStage,
-.story .paperFrame.is-next .paperStage,
 .story .paperFrame.is-cover .paperMat,
-.story .paperFrame.is-next .paperMat,
-.story .paperFrame.is-cover .paperMat img,
-.story .paperFrame.is-next .paperMat img {
-  width: 100%;
+.story .paperFrame.is-next,
+.story .paperFrame.is-next .paperStage,
+.story .paperFrame.is-next .paperMat {
+  box-sizing: border-box;
+  width: min(1040px, 100%);
   min-width: 0;
   max-width: 100%;
+  margin-inline: auto;
 }
 
 .story .paperFrame.is-cover .paperMat img,
 .story .paperFrame.is-next .paperMat img {
-  height: auto;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: center;
+}
+
+.story .storyImages.is-2 > .paperFrame.is-cover,
+.story .storyImages.is-2 > .paperFrame.is-cover .paperStage,
+.story .storyImages.is-2 > .paperFrame.is-cover .paperMat {
+  width: 100%;
+}
+
+.story .storyImages.is-2 .paperFrame.is-cover .paperMat img {
+  max-height: none;
+}
+
+.story .paperFrame.is-cover.is-tall,
+.story .paperFrame.is-cover.is-tall .paperStage,
+.story .paperFrame.is-cover.is-tall .paperMat {
+  width: max-content;
+  max-width: min(420px, calc(100vw - 96px));
+}
+
+.story .paperFrame.is-cover.is-tall .paperMat {
+  max-height: none;
+  overflow: hidden;
+  aspect-ratio: 9 / 16;
+}
+
+.story .paperFrame.is-cover.is-tall .paperMat img,
+.story .storyImages.is-2 .paperFrame.is-cover.is-tall .paperMat img {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: center;
+}
+
+.story .storyNext .paperFrame.is-next,
+.story .storyNext .paperFrame.is-next .paperStage,
+.story .storyNext .paperFrame.is-next .paperMat {
+  width: min(480px, 100%);
+}
+
+.story .storyNext .paperFrame.is-next .paperMat img {
   max-height: none;
 }
 
@@ -2196,8 +2294,12 @@ main.bnd:has(.pageIntro) {
 .story .blogPostMediaBlock img,
 .story .blogPostText img {
   display: block;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: auto;
+  max-height: min(70vh, 760px);
+  object-fit: contain;
+  object-position: center top;
   border-radius: 0;
 }
 

@@ -1,33 +1,101 @@
 .homeHero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 32px;
   min-height: 0;
   padding: 0 0 48px;
 }
 
+.homeHero.is-full {
+  min-height: 100svh;
+  align-items: start;
+  padding-top: 52px;
+  padding-bottom: 24px;
+  box-sizing: border-box;
+}
+
+.homeHero:has(.heroFeeds) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "intro feeds"
+    "worked feeds"
+    "divider divider";
+}
+
+.homeHero:has(.heroFeeds) > .homeIntro {
+  grid-area: intro;
+}
+
+.homeHero:has(.heroFeeds) > .heroFeeds {
+  grid-area: feeds;
+  align-self: stretch;
+}
+
+.homeHero:has(.heroFeeds) > .workedWith {
+  grid-area: worked;
+  align-self: end;
+}
+
+.homeHero:has(.heroFeeds) > .sectionDivider {
+  grid-area: divider;
+}
+
+@media (max-width: 900px) {
+  .homeHero:has(.heroFeeds) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "intro"
+      "feeds"
+      "worked"
+      "divider";
+    gap: 20px;
+  }
+
+  .homeHero.is-full:has(.heroFeeds) {
+    min-height: auto;
+    padding-bottom: 20px;
+  }
+}
+
 .homeHero.is-type {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.homeIntro h1 {
-  margin: 0;
-  max-width: 12ch;
-  font-size: clamp(78px, 7.1vw, 112px);
-  font-weight: 600;
-  letter-spacing: -0.045em;
-  line-height: 0.9;
+.homeIntro {
+  position: relative;
+  isolation: isolate;
 }
 
-.homeHero.is-type .homeIntro h1 {
+.homeIntro h1,
+.homeIntro .homeTitleRise {
+  margin: 0;
+  max-width: 14ch;
+  font-size: clamp(44px, 5.2vw, 78px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 0.94;
+}
+
+.homeIntro .homeTitleRise .mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+.homeIntro .homeTitleRise .mask + .mask {
+  margin-top: -0.02em;
+}
+
+.homeHero.is-type .homeIntro h1,
+.homeHero.is-type .homeIntro .homeTitleRise {
   max-width: 16ch;
 }
 
 .homeRoles {
   display: grid;
   gap: 6px;
-  margin: 28px 0 0;
+  margin: 16px 0 0;
   padding: 0;
   list-style: none;
   max-width: 40ch;
@@ -51,12 +119,29 @@
   background: var(--accent);
 }
 
+
 .homeLead {
-  max-width: 46ch;
-  margin: 18px 0 0;
+  max-width: 48ch;
+  margin: 14px 0 0;
   color: var(--text-muted);
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.55;
+}
+
+.homeIntro .actions {
+  display: flex;
+  flex-wrap: nowrap;
+  margin-top: 16px;
+  gap: 0;
+}
+
+.homeIntro .actions .liquid + .liquid {
+  margin-left: -1.5px;
+}
+
+.homeHero > .workedWith,
+.homeIntro .workedWith {
+  margin-top: 48px;
 }
 
 .homeMark {
@@ -287,26 +372,34 @@
 
 .homeWork .shot > span {
   display: block;
+  width: fit-content;
+  max-width: 100%;
   min-height: 0;
-  border: 0;
-  background: transparent;
-}
-
-.homeWork .shot img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: none;
-  aspect-ratio: auto;
-  object-fit: contain;
+  overflow: visible;
   border: 1.5px solid var(--text);
+  border-radius: 0;
   background: transparent;
   box-shadow: none;
   transition: box-shadow 0.2s linear;
 }
 
-.homeWork article a:hover img,
-.homeWork article a:focus-visible img {
+.homeWork .shot img {
+  display: block;
+  width: auto;
+  max-width: min(100%, 720px);
+  height: auto;
+  max-height: min(62vh, 520px);
+  aspect-ratio: auto;
+  object-fit: contain;
+  object-position: center top;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.homeWork article a:hover .shot > span,
+.homeWork article a:focus-visible .shot > span {
   box-shadow: 8px 8px 0 var(--accent);
 }
 
@@ -455,6 +548,31 @@
 
   .homeHero {
     padding-bottom: var(--space-5);
+    padding-top: 28px;
+    min-height: 0;
+  }
+
+  .homeHero.is-full {
+    min-height: auto;
+    padding-top: 28px;
+  }
+
+  .homeHero.is-full:has(.heroFeeds) {
+    padding-bottom: 12px;
+  }
+
+  .homeIntro .actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .homeIntro .actions .liquid + .liquid {
+    margin-left: 0;
+  }
+
+  .homeHero > .workedWith,
+  .homeIntro .workedWith {
+    margin-top: 12px;
   }
 
   .homeWork {
@@ -541,7 +659,7 @@
     transition: none;
   }
 
-  .homeWork .shot img,
+  .homeWork .shot > span,
   .homeWork .studyRows h3 {
     transition: none;
   }

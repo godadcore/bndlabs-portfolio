@@ -1,0 +1,403 @@
+/* Notes — editorial index + detail
+   Refs: Pinterest brutalist/editorial portfolio indexes (hard rules, mono meta, numbered rows)
+*/
+
+.notesPage,
+.notesDetail {
+  padding-bottom: 48px;
+}
+
+.notesHero {
+  display: grid;
+  gap: 12px;
+  padding: 28px 0 20px;
+  border-bottom: 1.5px solid var(--text);
+  margin-bottom: 4px;
+}
+
+.notesHero .meta,
+.notesDetail .meta {
+  margin: 0;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font: 600 11px/1 "IBM Plex Mono", monospace;
+}
+
+.notesHeroTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.notesHero h1,
+.notesDetail .notesDetailTitle {
+  margin: 0;
+  font-size: clamp(40px, 7vw, 64px);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.94;
+}
+
+.notesCount {
+  display: inline-grid;
+  place-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1.5px solid var(--text);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  font: 700 11px/1 "IBM Plex Mono", monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.notesHero p {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.notesList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1.5px solid var(--text);
+}
+
+.notesList li {
+  border-bottom: 1.5px solid color-mix(in srgb, var(--text) 22%, transparent);
+}
+
+.notesList a {
+  display: grid;
+  grid-template-columns: 44px 100px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: start;
+  padding: 22px 14px;
+  color: inherit;
+  text-decoration: none;
+  border: 1.5px solid transparent;
+  border-left: 3px solid transparent;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.notesList li:nth-child(odd) a {
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+
+.notesList a:hover,
+.notesList a:focus-visible {
+  border-color: var(--text);
+  border-left-color: var(--accent);
+  background: var(--surface);
+  transform: translate(-2px, -2px);
+  box-shadow: 3px 3px 0 var(--accent);
+  outline: none;
+}
+
+.notesIndex {
+  margin-top: 3px;
+  font: 700 12px/1 "IBM Plex Mono", monospace;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+}
+
+.notesDate {
+  margin: 3px 0 0;
+  font: 600 11px/1.35 "IBM Plex Mono", monospace;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+.notesCopy strong {
+  display: block;
+  font-size: clamp(1.08rem, 2.5vw, 1.4rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.18;
+}
+
+.notesCopy p {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.notesTag {
+  display: inline-grid;
+  place-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border: 1.5px solid var(--text);
+  background: var(--bg);
+  font: 600 10px/1 "IBM Plex Mono", monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.notesEmpty {
+  padding: 32px 0;
+  color: var(--text-muted);
+  border-top: 1.5px solid color-mix(in srgb, var(--text) 22%, transparent);
+}
+
+/* —— Note detail —— */
+.notesDetail .notesDetailShell {
+  width: min(920px, calc(100% - 40px));
+  margin-inline: auto;
+}
+
+.notesDetail .notesDetailIntro {
+  display: grid;
+  gap: 16px;
+  padding: 28px 0 22px;
+  border-bottom: 1.5px solid var(--text);
+}
+
+.notesDetail .notesDetailTitle {
+  font-size: clamp(36px, 6.2vw, 58px);
+  max-width: 18ch;
+}
+
+.notesDetail .noteLead {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--text-muted);
+  font: 400 17px/1.55 "Plus Jakarta Sans", sans-serif;
+}
+
+.notesDetail .notesToc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.notesDetail .notesToc a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1.5px solid var(--text);
+  background: var(--surface);
+  color: var(--text);
+  font: 600 11px/1 "IBM Plex Mono", monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.notesDetail .notesToc a[aria-current="true"],
+.notesDetail .notesToc a:hover,
+.notesDetail .notesToc a:focus-visible {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  outline: none;
+}
+
+.notesDetail .notesFacts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  border: 1.5px solid var(--text);
+  background: var(--surface);
+}
+
+.notesDetail .notesFacts > div {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border-right: 1.5px solid color-mix(in srgb, var(--text) 22%, transparent);
+}
+
+.notesDetail .notesFacts > div:last-child {
+  border-right: 0;
+}
+
+.notesDetail .notesFacts dt {
+  margin: 0;
+  font: 600 10px/1 "IBM Plex Mono", monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.notesDetail .notesFacts dd {
+  margin: 0;
+  font: 700 14px/1.25 "Space Grotesk", sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.notesDetail .notesCover {
+  margin: 22px 0 0;
+  border: 1.5px solid var(--text);
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent) 40%, transparent);
+  overflow: hidden;
+}
+
+.notesDetail .notesCover .paperFrame,
+.notesDetail .notesCover figure {
+  margin: 0;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+
+.notesDetail .notesBody {
+  margin-top: 28px;
+  padding-top: 8px;
+}
+
+.notesDetail .notesBody .blogPostSectionHeading,
+.notesDetail .notesBody h2 {
+  margin: 1.6em 0 0.55em;
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.notesDetail .notesBody .blogPostText,
+.notesDetail .notesBody p {
+  color: var(--text);
+  font: 400 17px/1.65 "Plus Jakarta Sans", sans-serif;
+}
+
+.notesDetail .notesShare {
+  margin-top: 40px;
+  padding: 18px 20px;
+  border: 1.5px solid var(--text);
+  background: color-mix(in srgb, var(--accent) 6%, var(--bg));
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.notesDetail .notesNext {
+  display: grid;
+  gap: 14px;
+  margin-top: 36px;
+  padding: 22px;
+  border: 1.5px solid var(--text);
+  background: var(--surface);
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.notesDetail .notesNext h2 {
+  margin: 0;
+  font: 600 11px/1 "IBM Plex Mono", monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.notesDetail .notesNextLink {
+  display: grid;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.notesDetail .notesNextLink strong {
+  font-size: clamp(1.2rem, 3vw, 1.6rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.notesDetail .notesNext .paperFrame {
+  border: 1.5px solid var(--text) !important;
+  border-radius: 0 !important;
+}
+
+.notesDetail .notesNextCta {
+  width: fit-content;
+}
+
+.notesDetail .liquid.is-solid {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.notesDetail .liquid:hover,
+.notesDetail .liquid:focus-visible {
+  color: var(--on-accent);
+  box-shadow: 4px 4px 0 var(--accent);
+}
+
+.notesDetail .notesBody .blogPostBody > * + * {
+  margin-top: 24px;
+}
+
+.notesDetail .notesBody .projectCaseEmbed {
+  margin: 8px 0;
+  border: 1.5px solid var(--text);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.notesDetail .notesBody .projectCaseEmbedFrame {
+  display: block;
+  width: 100%;
+  min-height: 320px;
+  border: 0;
+  background: var(--surface-alt);
+}
+
+@media (max-width: 900px) {
+  .notesDetail .notesFacts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .notesDetail .notesFacts > div:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .notesDetail .notesFacts > div:nth-child(-n + 2) {
+    border-bottom: 1.5px solid color-mix(in srgb, var(--text) 22%, transparent);
+  }
+}
+
+@media (max-width: 720px) {
+  .notesList a {
+    grid-template-columns: 36px 1fr;
+    gap: 8px 12px;
+    padding: 16px 10px;
+  }
+
+  .notesDate,
+  .notesCopy,
+  .notesTag {
+    grid-column: 2;
+  }
+
+  .notesTag {
+    justify-self: start;
+  }
+
+  .notesDetail .notesFacts {
+    grid-template-columns: 1fr;
+  }
+
+  .notesDetail .notesFacts > div {
+    border-right: 0;
+    border-bottom: 1.5px solid color-mix(in srgb, var(--text) 22%, transparent);
+  }
+
+  .notesDetail .notesFacts > div:last-child {
+    border-bottom: 0;
+  }
+}

@@ -1,6 +1,6 @@
 import groq from "groq";
 
-export const publishedCaseStudiesQuery = groq`*[_type == "caseStudy"] | order(coalesce(publishedDate, date, _createdAt) desc, _createdAt desc, title asc) {
+export const publishedCaseStudiesQuery = groq`*[_type == "caseStudy" && !(_id in path("drafts.**"))] | order(coalesce(publishedDate, date, _createdAt) desc, _createdAt desc, title asc) {
   _id,
   _type,
   _createdAt,
@@ -10,6 +10,17 @@ export const publishedCaseStudiesQuery = groq`*[_type == "caseStudy"] | order(co
   description,
   category,
   discipline,
+  featured,
+  selectedOrder,
+  selectedReelUrl,
+  selectedReelFile{
+    asset->{
+      _ref,
+      url,
+      extension,
+      mimeType
+    }
+  },
   publishedDate,
   date,
   status,
@@ -277,7 +288,7 @@ export const publishedCaseStudiesQuery = groq`*[_type == "caseStudy"] | order(co
   }
 }`;
 
-export const publishedLegacyProjectsQuery = groq`*[_type == "project" && coalesce(status, "published") == "published"] | order(coalesce(date, _createdAt) desc, _createdAt desc, title asc) {
+export const publishedLegacyProjectsQuery = groq`*[_type == "project" && !(_id in path("drafts.**")) && coalesce(status, "published") == "published"] | order(coalesce(date, _createdAt) desc, _createdAt desc, title asc) {
   _id,
   _type,
   _createdAt,
@@ -288,7 +299,7 @@ export const publishedLegacyProjectsQuery = groq`*[_type == "project" && coalesc
 
 export const publishedProjectsQuery = publishedCaseStudiesQuery;
 
-export const publishedPostsQuery = groq`*[_type == "post"] | order(coalesce(date, _createdAt) desc, _createdAt desc, title asc) {
+export const publishedPostsQuery = groq`*[_type == "post" && !(_id in path("drafts.**"))] | order(coalesce(date, _createdAt) desc, _createdAt desc, title asc) {
   _id,
   _type,
   _createdAt,

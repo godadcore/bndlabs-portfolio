@@ -506,6 +506,47 @@ export const caseStudyType = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: 'featured',
+      title: 'Selected work on homepage',
+      description:
+        'Turn this on to put this project in the homepage Selected work carousel. Use Order below to choose which ones lead.',
+      type: 'boolean',
+      initialValue: false,
+      group: 'basics',
+    }),
+    defineField({
+      name: 'selectedOrder',
+      title: 'Selected work order',
+      description: 'Lower numbers show first in Selected work. Example: 1, then 2, then 3.',
+      type: 'number',
+      group: 'basics',
+      hidden: ({document}) => !document?.featured,
+      validation: (Rule) =>
+        Rule.custom((value, context) => {
+          if (!context.document?.featured) return true
+          if (value === undefined || value === null || value === '') return 'Add an order number for Selected work'
+          return true
+        }),
+    }),
+    defineField({
+      name: 'selectedReelUrl',
+      title: 'Selected work video URL',
+      description:
+        'MP4 or WebM link for the homepage Selected work slide. Preferred over a still image. Keep files under ~2MB when you can.',
+      type: 'url',
+      group: 'basics',
+      hidden: ({document}) => !document?.featured,
+    }),
+    defineField({
+      name: 'selectedReelFile',
+      title: 'Selected work video file',
+      description: 'Upload an MP4 or WebM if you do not have a hosted URL. Used on the homepage Selected work carousel.',
+      type: 'file',
+      options: {accept: 'video/mp4,video/webm'},
+      group: 'basics',
+      hidden: ({document}) => !document?.featured,
+    }),
+    defineField({
       name: 'publishedDate',
       title: 'Year',
       description: 'Shown beside Category, Role, and Tools. Only the year is used.',
@@ -546,7 +587,7 @@ export const caseStudyType = defineType({
     }),
     defineField({
       name: 'prototypeUrl',
-      title: 'View Prototype URL',
+      title: 'View Figma Prototype URL',
       type: 'url',
       hidden: () => true,
     }),

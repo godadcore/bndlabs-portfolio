@@ -46,17 +46,19 @@ export const PAGE_COPY = {
       "Bodunde Emmanuel leads Bndlabs from Lagos, Nigeria, designing products and building full-stack software, with UI/UX and AI work for Nigerian and international clients.",
   },
   work: {
-    title: `Selected Work | Product Design, Software and AI | ${SITE_NAME}`,
+    title: `Selected Work | Product Design, Software and Branding | ${SITE_NAME}`,
     description:
-      "Project work by Bodunde Emmanuel of Bndlabs across product design and UI/UX, software engineering, AI, branding, content, and video.",
+      "Project work by Bodunde Emmanuel of Bndlabs across product design, software engineering, and branding.",
   },
   notes: {
     title: `Notes | Design, Software and AI | ${SITE_NAME}`,
-    description: "Notes from Bodunde Emmanuel of Bndlabs on product design, software engineering, and AI.",
+    description:
+      "Field notes from Bodunde Emmanuel of Bndlabs on product design, shipping software, and building with AI.",
   },
   contact: {
     title: `Contact ${SITE_NAME} | Product Design and Software Engineering`,
-    description: "Contact Bodunde Emmanuel at Bndlabs about product design, UI/UX, full-stack software, and AI projects.",
+    description:
+      "Got something worth building? Reach Bodunde Emmanuel at Bndlabs for product design, UI/UX, full-stack software, and AI projects.",
   },
 };
 

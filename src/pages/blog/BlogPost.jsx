@@ -8,12 +8,14 @@ import TableBlock from "../../components/blog-post/TableBlock";
 import Frame from "../../components/paper/Frame";
 import BackMark from "../../components/shared/BackMark";
 import Footer from "../../components/layout/Footer";
+import SectionDivider from "../../components/motion/SectionDivider";
 import Seo from "../../components/seo/Seo";
 import ShareSection from "../../components/shared/ShareSection";
 import { formatBlogDate, getInitialPosts, getPostBySlug, loadAllPosts } from "../../lib/blogData";
 import { BASE_KEYWORDS, NIGERIA_LOCATION_KEYWORDS, SITE_NAME, buildBlogPostSchema } from "../../lib/site";
 import { useSiteSettings } from "../../providers/siteSettingsContext.js";
 import { sanitizeBlogHtml } from "../../components/blog-post/utils";
+import "../../styles/notes-page.css";
 import "./blog-post.css";
 
 function plain(value) {
@@ -282,7 +284,7 @@ function BlogPostContent({ slug }) {
     : [...BASE_KEYWORDS, ...NIGERIA_LOCATION_KEYWORDS, "notes", "product design notes"];
 
   return (
-    <main className="bnd story">
+    <main className="bnd geoPack notesDetail blogPostPage">
       <Seo
         title={seoTitle}
         description={seoDescription}
@@ -294,80 +296,84 @@ function BlogPostContent({ slug }) {
         schema={post ? buildBlogPostSchema(post, siteSettings) : undefined}
       />
 
-      {post && hasContent ? (
-        <>
-          <header className="wrap storyIntro">
+      <div className="notesDetailShell">
+        {post && hasContent ? (
+          <>
+            <header className="notesDetailIntro">
+              <BackMark to="/notes" label="Notes" />
+              <p className="meta">{categoryLabel || "Note"}</p>
+              {post.sample ? <span className="sampleTag">SAMPLE</span> : null}
+              <h1 className="notesDetailTitle">{plain(post.title)}</h1>
+              {plain(post.excerpt) ? <p className="noteLead">{plain(post.excerpt)}</p> : null}
+              {post.headings?.length > 1 ? (
+                <nav className="notesToc" aria-label="On this note">
+                  {post.headings.map((heading) => (
+                    <a
+                      key={heading.id}
+                      href={`#${heading.id}`}
+                      aria-current={activeHeading === heading.id ? "true" : undefined}
+                    >
+                      {heading.text}
+                    </a>
+                  ))}
+                </nav>
+              ) : null}
+              {facts.length ? (
+                <dl className="notesFacts">
+                  {facts.map(([label, value]) => (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+            </header>
+
+            {cover ? (
+              <div className="notesCover">
+                <Frame src={cover} alt={plain(post.title)} variant="cover" fit="shot" priority />
+              </div>
+            ) : null}
+
+            <article className="notesBody">
+              <div className="blogPostBody">
+                {post.contentBlocks?.map((block, index) => (
+                  coverIsFirstImage && index === 0 ? null : renderBlock(block, index)
+                ))}
+                {post.sections?.map((section, index) => renderFlexibleSection(section, index))}
+              </div>
+            </article>
+
+            <ShareSection
+              className="notesShare"
+              path={`/notes/${post.slug || slug}`}
+              shareTitle={plain(post.title)}
+              iconWeight="regular"
+            />
+
+            {nextNote ? (
+              <section className="notesNext">
+                <h2>Keep reading</h2>
+                <Link className="notesNextLink" to={`/notes/${nextNote.slug}`}>
+                  {(nextNote.image || nextNote.thumbnail) ? (
+                    <Frame src={nextNote.image || nextNote.thumbnail} alt={`${plain(nextNote.title)} preview`} variant="next" />
+                  ) : null}
+                  <strong>{plain(nextNote.title)}</strong>
+                </Link>
+                <Link className="liquid is-solid notesNextCta" to={`/notes/${nextNote.slug}`}>Read this note</Link>
+              </section>
+            ) : null}
+          </>
+        ) : (
+          <header className="notesDetailIntro">
             <BackMark to="/notes" label="Notes" />
-            {post.sample ? <span className="sampleTag">SAMPLE</span> : null}
-            <h1>{plain(post.title)}</h1>
-            {post.headings?.length > 1 ? (
-              <nav className="storyIndex" aria-label="On this note">
-                {post.headings.map((heading) => (
-                  <a
-                    key={heading.id}
-                    href={`#${heading.id}`}
-                    aria-current={activeHeading === heading.id ? "true" : undefined}
-                  >
-                    {heading.text}
-                  </a>
-                ))}
-              </nav>
-            ) : null}
-            {plain(post.excerpt) ? <p className="noteLead">{plain(post.excerpt)}</p> : null}
-            {facts.length ? (
-              <dl className="facts">
-                {facts.map(([label, value]) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : null}
+            <h1 className="notesDetailTitle">{isLoading ? "Loading note" : "This note isn’t here."}</h1>
+            <p className="noteLead">{isLoading ? "One moment." : "It may have moved, or it hasn’t been published yet. Try the notes list."}</p>
           </header>
-
-          {cover ? (
-            <div className="wrap storyCover">
-              <Frame src={cover} alt="" variant="cover" />
-            </div>
-          ) : null}
-
-          <article className="wrap storyBlock is-reading">
-            <div className="blogPostBody">
-              {post.contentBlocks?.map((block, index) => (
-                coverIsFirstImage && index === 0 ? null : renderBlock(block, index)
-              ))}
-              {post.sections?.map((section, index) => renderFlexibleSection(section, index))}
-            </div>
-          </article>
-
-          <ShareSection
-            className="wrap storyShare"
-            path={`/notes/${post.slug || slug}`}
-            shareTitle={plain(post.title)}
-            iconWeight="regular"
-          />
-
-          {nextNote ? (
-            <section className="wrap storyNext">
-              <h2>Next note</h2>
-              <Link to={`/notes/${nextNote.slug}`}>
-                {(nextNote.image || nextNote.thumbnail) ? (
-                  <Frame src={nextNote.image || nextNote.thumbnail} alt="" variant="next" />
-                ) : null}
-                <strong>{plain(nextNote.title)}</strong>
-              </Link>
-              <Link className="liquid is-solid" to={`/notes/${nextNote.slug}`}>Read note</Link>
-            </section>
-          ) : null}
-        </>
-      ) : (
-        <header className="wrap storyIntro">
-          <BackMark to="/notes" label="Notes" />
-          <h1>{isLoading ? "Loading note" : "This note is not available."}</h1>
-          <p className="noteLead">{isLoading ? "Loading the note." : "New writing is on the way."}</p>
-        </header>
-      )}
+        )}
+      </div>
+      <SectionDivider />
       <Footer />
     </main>
   );

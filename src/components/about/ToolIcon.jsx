@@ -45,6 +45,8 @@ import wandb from "../../assets/tools/wandb.svg";
 
 const MARKS = {
   Figma: figma,
+  Claude: claude,
+  ChatGPT: langchain,
   "Adobe Illustrator": illustrator,
   Maze: maze,
   Notion: notion,

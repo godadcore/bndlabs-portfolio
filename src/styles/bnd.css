@@ -250,21 +250,24 @@ html:has(.bnd) #root {
 
 .shot a,
 .shot > span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 180px;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
   border: 1px solid var(--border);
-  background: transparent;
+  border-radius: 0;
+  background: var(--surface);
   text-decoration: none;
 }
 
 .shot img {
   display: block;
   width: 100%;
-  height: auto;
-  max-height: 460px;
-  object-fit: contain;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 0;
 }
 
 .shot figcaption {
@@ -349,17 +352,17 @@ html:has(.bnd) #root {
 }
 
 .deptVisual {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   overflow: hidden;
-  background: transparent;
+  aspect-ratio: 16 / 10;
+  background: var(--surface);
 }
 
 .deptVisual img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center;
   background: transparent;
 }
 
@@ -615,12 +618,45 @@ html:has(.bnd) #root {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
   height: 76px;
-  padding: 0;
+  padding: 0 8px 0 0;
   border: 0;
   border-bottom: 1px solid var(--border);
   border-radius: 0;
   background: var(--bg);
+}
+
+.navDesk {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.navDesk a {
+  padding: 8px 12px;
+  color: var(--text);
+  font: 600 13px/1 "Space Grotesk", sans-serif;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  border: 1.5px solid transparent;
+}
+
+.navDesk a[aria-current="page"] {
+  border-color: var(--text);
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg));
+}
+
+.navDesk a:hover,
+.navDesk a:focus-visible {
+  border-color: var(--text);
+}
+
+@media (min-width: 980px) {
+  .navDesk { display: flex; }
 }
 
 .siteNav p {

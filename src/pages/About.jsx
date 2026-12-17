@@ -1,16 +1,26 @@
 import { Link } from "react-router-dom";
-import ToolIcon from "../components/about/ToolIcon";
+import NoteWall from "../components/about/NoteWall";
 import Footer from "../components/layout/Footer";
 import Frame from "../components/paper/Frame";
+import SectionDivider from "../components/motion/SectionDivider";
+import ToolsGeo from "../components/geo/ToolsGeo";
 import Seo from "../components/seo/Seo";
+import { ABOUT_FACTS, ABOUT_LOVES, ABOUT_OFF_CANVAS } from "../content/aboutLoves";
 import { PROFILE } from "../content/profile";
+import { RESUME_HREF } from "../content/homeStrengths";
 import { displayImage } from "../lib/media";
-import { CONTACT_EMAIL, SOCIAL_LINKS, SITE_NAME } from "../lib/site";
+import { bookCallHref } from "../lib/bookCall";
+import { CONTACT_EMAIL, PAGE_COPY, SOCIAL_LINKS } from "../lib/site";
 import { useSiteSettings } from "../providers/siteSettingsContext";
+import "../styles/about-page.css";
 
 function rows(remote, fallback) {
   if (Array.isArray(remote) && remote.length) return remote;
   return fallback;
+}
+
+function cleanDash(value) {
+  return String(value || "").replace(/[—–]/g, "-").replace(/\s+-\s+/g, "-");
 }
 
 export default function About() {
@@ -18,114 +28,223 @@ export default function About() {
   const intro = settings?.aboutIntro || PROFILE.intro;
   const biography = settings?.aboutBiography || PROFILE.biography;
   const titles = settings?.professionalTitles || PROFILE.titles;
-  const photos = (PROFILE.photos.length ? PROFILE.photos : settings?.profilePhotos || [])
-    .map((src) => displayImage(src))
+  const photoRows = PROFILE.photos?.length
+    ? PROFILE.photos
+    : (settings?.profilePhotos || []).map((src) => ({ src, caption: "", alt: "" }));
+  const photos = photoRows
+    .map((item) => {
+      if (typeof item === "string") {
+        const src = displayImage(item);
+        return src ? { src, caption: "", alt: `Portrait of ${PROFILE.name}`, focus: "face" } : null;
+      }
+      const src = displayImage(item.src);
+      return src
+        ? {
+            src,
+            caption: item.caption || "",
+            alt: item.alt || `Portrait of ${PROFILE.name}`,
+            focus: item.focus || "",
+          }
+        : null;
+    })
     .filter(Boolean);
-  const experience = rows(settings?.experience, PROFILE.experience.map(([dates, place, role]) => ({ dates, place, role })));
-  const education = rows(settings?.education, PROFILE.education.map(([dates, place]) => ({ dates, place })));
-  const portraits = [photos[0] || "", photos[1] || ""];
+  const experience = rows(
+    settings?.experience,
+    PROFILE.experience.map(([dates, place, role]) => ({ dates, place, role })),
+  ).map((item) => ({
+    ...item,
+    dates: cleanDash(item.dates || item.when),
+    place: item.place,
+    role: item.role || item.detail,
+  }));
+  const education = rows(
+    settings?.education,
+    PROFILE.education.map(([dates, place]) => ({ dates, place })),
+  ).map((item) => ({
+    ...item,
+    dates: cleanDash(item.dates || item.when),
+  }));
 
   return (
-    <main className="bnd">
+    <main className="bnd geoPack aboutPage">
       <Seo
-        title={`About | ${SITE_NAME}`}
-        description="Bodunde Emmanuel Olatunde is a product designer, full-stack software engineer, and AI practitioner."
+        title={PAGE_COPY.about.title}
+        description={PAGE_COPY.about.description}
         canonicalPath="/about"
       />
-      <div className="pageFrame pageStack">
-      <header className="pageIntro">
-        <h1>{PROFILE.name}</h1>
-        <p className="roles">{titles}</p>
-        <p className="lead">{intro}</p>
-      </header>
+      <div className="mercyShell pageFrame pageStack">
+        <nav className="aboutCrumbs" aria-label="Breadcrumb">
+          <Link to="/">Home</Link>
+          <span aria-hidden>/</span>
+          <span className="is-here">About me</span>
+        </nav>
 
-      <div className="pageBody">
-      <section className="aboutPortraits" aria-label="Photographs">
-        {portraits.map((src, index) => (
-          <Frame
-            key={index}
-            src={src}
-            allowEmpty
-            alt={src ? `Portrait of ${PROFILE.name}` : ""}
-            variant="portrait"
-          />
-        ))}
-      </section>
+        <header className="aboutHero">
+          <div className="aboutHeroCopy">
+            <p className="meta">About me</p>
+            <h1>Hi, I’m Emmanuel. Designer first, and I build what I design.</h1>
+            <p className="lead">{intro}</p>
+            <p className="roles">{titles}</p>
 
-      <section className="band">
-        <h2>Background</h2>
-        <p className="lead">{biography}</p>
-        <div className="practiceGrid">
-          <article>
-            <h3>Product design</h3>
-            <p>Interface design, product flows and case studies. UI/UX work with TrueMinds, Novavoyage, and PawMart.</p>
-          </article>
-          <article>
-            <h3>Software engineering</h3>
-            <p>Web applications, APIs and the systems behind a product.</p>
-          </article>
-          <article>
-            <h3>AI</h3>
-            <p>Applied AI work, evaluation and training. Handshake AI, AI Trainer and Evaluation Contributor, 2025 to present. AfterQuery, 2025 to present.</p>
-          </article>
-          <article>
-            <h3>Creative and content</h3>
-            <p>Identity, editorial graphics and image work. Writing and editing in English, Yoruba and Nigerian Pidgin. Clips, cuts and short highlights.</p>
-          </article>
-        </div>
-      </section>
-
-      <section className="band">
-        <h2>Experience</h2>
-        <ul className="timeline">
-          {experience.map((item) => (
-            <li key={`${item.place}-${item.dates}`}>
-              <span className="meta">{item.dates || item.when}</span>
+            <dl className="aboutFacts">
               <div>
-                <strong>{item.place}</strong>
-                {(item.role || item.detail) ? <p>{item.role || item.detail}</p> : null}
+                <dt>Experience</dt>
+                <dd>{ABOUT_FACTS.experience}</dd>
               </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+              <div>
+                <dt>Looking for</dt>
+                <dd>{ABOUT_FACTS.lookingFor}</dd>
+              </div>
+              <div>
+                <dt>Based in</dt>
+                <dd>{ABOUT_FACTS.basedIn}</dd>
+              </div>
+            </dl>
 
-      <section className="band">
-        <h2>Education</h2>
-        <ul className="timeline">
-          {education.map((item) => (
-            <li key={item.place}>
-              <span className="meta">{item.dates || item.when}</span>
-              <strong>{item.place}</strong>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="band">
-        <h2>Tools</h2>
-        <div className="toolGroups">
-          {PROFILE.toolGroups.map((group) => (
-            <div className="toolGroup" key={group.title}>
-              <h3>{group.title}</h3>
-              <ul>
-                {group.items.map((name) => (
-                  <li key={name}>
-                    <ToolIcon name={name} />
-                    <strong>{name}</strong>
-                  </li>
-                ))}
-              </ul>
+            <div className="aboutActions">
+              <a className="liquid is-solid" href={RESUME_HREF} target="_blank" rel="noreferrer" data-cursor="hover">
+                View my résumé
+              </a>
+              {SOCIAL_LINKS.linkedin ? (
+                <a className="liquid is-line" href={SOCIAL_LINKS.linkedin} target="_blank" rel="noreferrer" data-cursor="hover">
+                  LinkedIn
+                </a>
+              ) : null}
+              {SOCIAL_LINKS.x ? (
+                <a className="liquid is-line" href={SOCIAL_LINKS.x} target="_blank" rel="noreferrer" data-cursor="hover">
+                  X
+                </a>
+              ) : null}
+              <a className="liquid is-line" href={bookCallHref()} target="_blank" rel="noreferrer" data-cursor="hover">
+                Book a call
+              </a>
             </div>
+          </div>
+
+          <figure className="aboutHeroShot">
+            <img
+              src={displayImage(PROFILE.heroPhoto || "/about/portrait-mirror.png")}
+              alt="Mirror selfie of Bodunde Emmanuel"
+              width={360}
+              height={480}
+            />
+            <figcaption>{PROFILE.heroCaption || "Emmanuel, also called Tunde."}</figcaption>
+          </figure>
+        </header>
+
+        <SectionDivider />
+
+        <section className="aboutSec aboutOff" aria-labelledby="off-canvas">
+          <div className="aboutSecHead">
+            <p className="meta">Off the canvas</p>
+            <h2 id="off-canvas">{ABOUT_OFF_CANVAS.title}</h2>
+          </div>
+          {ABOUT_OFF_CANVAS.body.map((paragraph) => (
+            <p key={paragraph} className="lead">{paragraph}</p>
           ))}
-        </div>
-        <div className="actions">
-          <Link className="liquid" to="/contact">Contact</Link>
-          <a className="liquid" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-          {SOCIAL_LINKS.linkedin ? <a className="liquid" href={SOCIAL_LINKS.linkedin} target="_blank" rel="noreferrer">LinkedIn</a> : null}
-        </div>
-      </section>
-      </div>
+          {biography ? <p className="lead">{biography}</p> : null}
+
+          <div className="aboutLoves" aria-label="Things I love">
+            <h3>Things I love</h3>
+            <ul>
+              {ABOUT_LOVES.map((item) => (
+                <li key={item.id} style={{ "--love": item.accent }}>
+                  {item.label}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <SectionDivider />
+
+        <section className="aboutPortraitsGeo" aria-label="Photographs">
+          {photos.map((shot) => (
+            <figure
+              key={shot.src}
+              className={`aboutShot${shot.focus === "face" ? " is-face" : ""}${shot.focus === "top" ? " is-top" : ""}`}
+            >
+              <Frame
+                src={shot.src}
+                allowEmpty
+                alt={shot.alt}
+                variant="portrait"
+              />
+              {shot.caption ? <figcaption>{shot.caption}</figcaption> : null}
+            </figure>
+          ))}
+        </section>
+
+        <SectionDivider />
+
+        <section className="aboutSec" aria-labelledby="about-xp">
+          <div className="aboutSecHead">
+            <h2 id="about-xp">Experience</h2>
+          </div>
+          <ul className="aboutTimeline">
+            {experience.map((item) => (
+              <li key={`${item.place}-${item.dates}`}>
+                <span className="meta">{item.dates || item.when}</span>
+                <div>
+                  <strong>{item.place}</strong>
+                  {item.role || item.detail ? <p>{item.role || item.detail}</p> : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="aboutSec" aria-labelledby="about-edu">
+          <div className="aboutSecHead">
+            <h2 id="about-edu">Education</h2>
+          </div>
+          <ul className="aboutTimeline">
+            {education.map((item) => (
+              <li key={item.place}>
+                <span className="meta">{item.dates || item.when}</span>
+                <div>
+                  <strong>{item.place}</strong>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <SectionDivider />
+
+        <section className="aboutSec" aria-labelledby="about-tools">
+          <div className="aboutSecHead">
+            <h2 id="about-tools">Stack</h2>
+            <p className="meta">Same tools as home</p>
+          </div>
+          <div className="tools">
+            <div className="tools-side">
+              <p>Design, AI, and build tools I reach for every week.</p>
+            </div>
+            <ToolsGeo />
+          </div>
+        </section>
+
+        <SectionDivider />
+
+        <NoteWall />
+
+        <SectionDivider />
+
+        <section className="aboutClose" aria-label="Next step">
+          <p>Got something worth building? Let’s talk.</p>
+          <div className="aboutActions">
+            <a className="liquid is-solid" href={bookCallHref()} target="_blank" rel="noreferrer" data-cursor="hover">
+              Book a call
+            </a>
+            <a className="liquid is-line" href={`mailto:${CONTACT_EMAIL}`} data-cursor="hover">
+              Email me
+            </a>
+            <Link className="liquid is-line" to="/contact" data-cursor="hover">
+              Contact
+            </Link>
+          </div>
+        </section>
       </div>
       <Footer />
     </main>

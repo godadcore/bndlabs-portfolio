@@ -9,48 +9,59 @@ export const DEPARTMENTS = [
     slug: "software-engineering",
     index: "02",
     title: "Software Engineering",
-    summary: "Web applications, APIs and the systems behind a product.",
-  },
-  {
-    slug: "ai-machine-learning",
-    index: "03",
-    title: "AI & Machine Learning",
-    summary: "Applied AI work, evaluation and training.",
+    summary: "Web applications, APIs and the systems behind a product. AI work lives here.",
   },
   {
     slug: "graphic-design",
-    index: "04",
+    index: "03",
     title: "Graphic Design & Branding",
     summary: "Identity, editorial graphics and image work.",
   },
+];
+
+const LEGACY_DEPARTMENTS = [
+  {
+    slug: "ai-machine-learning",
+    index: "02",
+    title: "Software Engineering",
+    summary: "Applied AI work, filed with software.",
+  },
   {
     slug: "content-language",
-    index: "05",
+    index: "",
     title: "Content & Language",
     summary: "Writing and editing in English, Yoruba and Nigerian Pidgin.",
   },
   {
     slug: "video-clipping",
-    index: "06",
+    index: "",
     title: "Video Clipping & Creative Media",
     summary: "Clips, cuts and short highlights.",
   },
 ];
 
 export function getDepartment(slug) {
-  return DEPARTMENTS.find((department) => department.slug === slug) || null;
+  return DEPARTMENTS.find((department) => department.slug === slug)
+    || LEGACY_DEPARTMENTS.find((department) => department.slug === slug)
+    || null;
 }
 
 export function projectDiscipline(project) {
   const explicit = String(project?.discipline || "").trim();
+  if (explicit === "ai-machine-learning") return "software-engineering";
   if (DEPARTMENTS.some((item) => item.slug === explicit)) return explicit;
+  if (explicit === "video-clipping" || explicit === "content-language") return explicit;
   const text = `${project?.category || ""} ${project?.tag1 || ""} ${project?.title || ""}`.toLowerCase();
   if (/video clip|clipping|podcast cut|short highlight/.test(text)) return "video-clipping";
-  if (/machine learning|\bai\b|artificial intelligence/.test(text)) return "ai-machine-learning";
+  if (/machine learning|\bai\b|artificial intelligence/.test(text)) return "software-engineering";
   if (/branding|graphic design|identity/.test(text)) return "graphic-design";
   if (/yoruba|pidgin|copywriting|content & language/.test(text)) return "content-language";
   if (/software engineering|full-stack|web application/.test(text)) return "software-engineering";
   return "product-design";
+}
+
+export function isListedProject(project) {
+  return DEPARTMENTS.some((department) => department.slug === projectDiscipline(project));
 }
 
 export function departmentsWithWork(projects) {

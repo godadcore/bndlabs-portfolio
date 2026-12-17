@@ -1,0 +1,38 @@
+export const HOME_SERVICES = [
+  {
+    index: "01",
+    title: "Product Design (UI/UX)",
+    short: "Product design",
+    shape: "tall",
+    body: "Designing intuitive, scalable web and mobile products that balance user needs with business objectives.",
+    tags: ["Web apps", "Mobile apps", "SaaS", "Dashboards"],
+    image: "/home-hero-portrait.webp",
+  },
+  {
+    index: "02",
+    title: "Website & Landing Page Design",
+    short: "Websites",
+    shape: "wide",
+    body: "Creating visually compelling, conversion-focused websites and landing pages that communicate clearly and drive action.",
+    tags: ["Marketing sites", "Waitlists", "Launch pages", "Brand sites"],
+    image: "/whatido-portrait.webp",
+  },
+  {
+    index: "03",
+    title: "Software & AI Build",
+    short: "Build + AI",
+    shape: "sq",
+    body: "I design the interface and build the software beside it. AI is part of how the product gets made, not a buzzword bolted on.",
+    tags: ["React", "APIs", "AI-native", "Prototypes"],
+    image: "/about/portrait-1.jpg",
+  },
+  {
+    index: "04",
+    title: "Brand & Visual Systems",
+    short: "Brand systems",
+    shape: "tall",
+    body: "Identity, editorial graphics, and image systems that hold next to the product: sharp, consistent, and ready to ship.",
+    tags: ["Identity", "Editorial", "Store shots", "Campaign"],
+    image: "/about/portrait-2.jpg",
+  },
+];

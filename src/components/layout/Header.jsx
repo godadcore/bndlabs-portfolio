@@ -5,6 +5,8 @@ import {
   GithubLogo,
   InstagramLogo,
   LinkedinLogo,
+  Moon,
+  Sun,
   TiktokLogo,
   WhatsappLogo,
   X,
@@ -215,17 +217,42 @@ export default function Header() {
         <a className="brandHome" href="/" aria-label="Bndlabs home" onClick={go("/")}>
           <Wordmark />
         </a>
-        <button
-          className={`menuToggle${open ? " is-open" : ""}`}
-          type="button"
-          aria-expanded={open}
-          aria-controls={panelId}
-          aria-label={open ? "Close menu" : "Open menu"}
-          onClick={() => setOpen((value) => !value)}
-        >
-          <span className="menuWord">{open ? "Close" : "Menu"}</span>
-          <span className="menuIcon" aria-hidden="true"><i /><i /><i /></span>
-        </button>
+        <nav className="navDesk" aria-label="Primary">
+          {LINKS.filter((link) => link.to !== "/").map((link) => (
+            <a
+              key={link.to}
+              href={link.to}
+              aria-current={isCurrent(location.pathname, link.to) ? "page" : undefined}
+              onClick={go(link.to)}
+              data-cursor="hover"
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+        <div className="navTools">
+          <div className="themeSwitch navTheme" role="group" aria-label="Theme">
+            <button
+              type="button"
+              className="themeSwap"
+              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            >
+              {theme === "dark" ? <Sun size={18} weight="fill" /> : <Moon size={18} weight="fill" />}
+            </button>
+          </div>
+          <button
+            className={`menuToggle${open ? " is-open" : ""}`}
+            type="button"
+            aria-expanded={open}
+            aria-controls={panelId}
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen((value) => !value)}
+          >
+            <span className="menuWord">{open ? "Close" : "Menu"}</span>
+            <span className="menuIcon" aria-hidden="true"><i /><i /><i /></span>
+          </button>
+        </div>
       </motion.header>
       <nav
         id={panelId}
@@ -266,8 +293,14 @@ export default function Header() {
           </nav>
           <div className="mobileSheetTheme">
             <div className="themeSwitch" role="group" aria-label="Theme">
-              <button type="button" aria-pressed={theme === "light"} onClick={() => setTheme("light")}>Light</button>
-              <button type="button" aria-pressed={theme === "dark"} onClick={() => setTheme("dark")}>Dark</button>
+              <button
+                type="button"
+                className="themeSwap"
+                aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              >
+                {theme === "dark" ? <Sun size={18} weight="fill" /> : <Moon size={18} weight="fill" />}
+              </button>
             </div>
           </div>
         </div>
@@ -300,8 +333,14 @@ export default function Header() {
         </div>
         <div className="menuTools">
           <div className="themeSwitch" role="group" aria-label="Theme">
-            <button type="button" aria-pressed={theme === "light"} onClick={() => setTheme("light")}>Light</button>
-            <button type="button" aria-pressed={theme === "dark"} onClick={() => setTheme("dark")}>Dark</button>
+            <button
+              type="button"
+              className="themeSwap"
+              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            >
+              {theme === "dark" ? <Sun size={18} weight="fill" /> : <Moon size={18} weight="fill" />}
+            </button>
           </div>
           <button
             type="button"

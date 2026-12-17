@@ -1,11 +1,18 @@
 import { Suspense, lazy, useLayoutEffect } from "react";
 import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { getDepartment } from "./content/departments.js";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
 import Header from "./components/layout/Header.jsx";
 import Splash from "./components/intro/Splash.jsx";
+import Cursor from "./components/geo/Cursor.jsx";
+import ScrollRulers from "./components/motion/ScrollRulers.jsx";
+import SpotifyDock from "./components/motion/SpotifyDock.jsx";
 import "./styles/experience.css";
 import "./styles/theme.css";
+import "./styles/geo-tokens.css";
+import "./styles/geo.css";
+import "./styles/geo-bridge.css";
+import "./styles/motion.css";
 
 const Home = lazy(() => import("./pages/Home.jsx"));
 const About = lazy(() => import("./pages/About.jsx"));
@@ -129,13 +136,17 @@ function AnimatedRoutes() {
 
 export default function App() {
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <div className="siteShell">
         <ScrollToTop />
+        <Cursor />
+        <div className="grain" aria-hidden="true" />
+        <ScrollRulers />
         <Splash />
         <Header />
         <AnimatedRoutes />
+        <SpotifyDock />
       </div>
-    </>
+    </MotionConfig>
   );
 }

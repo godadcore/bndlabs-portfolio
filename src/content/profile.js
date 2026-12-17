@@ -1,24 +1,27 @@
 export const PROFILE = {
   name: "Bodunde Emmanuel Olatunde",
   titles: "Product Designer & UI/UX Specialist · Full-Stack Software Engineer · AI & Machine Learning",
-  intro: "I design digital products, build software, and work with AI to create useful solutions.",
+  intro:
+    "A product designer in Lagos. I design web and mobile products for founders and teams, then build the software too, with AI as my engineering partner.",
   biography:
-    "Product design comes first, then full-stack software engineering, then AI and machine learning.",
+    "Product design comes first, then full-stack software engineering, then applied AI. I care about clear interfaces, honest systems, and work that still feels human.",
+  heroPhoto: "/about/portrait-mirror.png",
+  heroCaption: "Emmanuel, also called Tunde.",
   experience: [
-    ["2026 — 2026", "TrueMinds Innovation Ltd", "Intern, UI/UX Designer"],
-    ["2025 — present", "Handshake AI", "AI Trainer and Evaluation Contributor"],
+    ["2026-2026", "TrueMinds Innovation Ltd", "Intern, UI/UX Designer"],
+    ["2025-present", "Handshake AI", "AI Trainer and Evaluation Contributor"],
     ["2025", "Novavoyage", "Remote UI/UX Designer"],
     ["2025", "PawMart", "Remote UI/UX Designer"],
-    ["2025 — present", "AfterQuery", "AI practice"],
-    ["2025 — present", "Bndlabs", "Independent practice for product, software, and creative work."],
-    ["2026 — present", "Enrollaa", ""],
-    ["2026 — 2026", "NeoMinds", ""],
-    ["2021 — 2024", "MAYORKAY Computer Institute", ""],
-    ["2018 — 2019", "Bidexx Computer Institute", ""],
+    ["2025-present", "AfterQuery", "AI practice"],
+    ["2025-present", "Bndlabs", "Independent practice for product, software, and creative work."],
+    ["2026-present", "Enrollaa", ""],
+    ["2026-2026", "NeoMinds", ""],
+    ["2021-2024", "MAYORKAY Computer Institute", ""],
+    ["2018-2019", "Bidexx Computer Institute", ""],
   ],
   education: [
-    ["2019 — 2024", "B.Sc. Mathematics Education, FUOYE"],
-    ["2025 — present", "B.Sc. Computer Science, NOUN"],
+    ["2019-2024", "B.Sc. Mathematics Education, FUOYE"],
+    ["2025-present", "B.Sc. Computer Science, NOUN"],
   ],
   toolGroups: [
     {
@@ -76,10 +79,34 @@ export const PROFILE = {
       items: ["CapCut", "Canva", "Google Docs", "Grammarly"],
     },
   ],
-  photos: ["/about/portrait-1.jpg", "/about/portrait-2.jpg"],
+  photos: [
+    {
+      src: "/about/portrait-1.jpg",
+      caption: "Studio mode. Notifications quiet.",
+      alt: "Portrait of Bodunde Emmanuel",
+      focus: "face",
+    },
+    {
+      src: "/about/portrait-mirror.png",
+      caption: "Mirror selfie",
+      alt: "Mirror selfie of Bodunde Emmanuel",
+      focus: "face",
+    },
+    {
+      src: "/about/desk-setup.jpg",
+      caption: "My workspace",
+      alt: "My workspace desk setup",
+      focus: "top",
+    },
+    {
+      src: "/about/kitchen-experiments.jpg",
+      caption: "Food I prepared myself",
+      alt: "Food I prepared myself",
+    },
+  ],
 };
 
 export const SPLASH_COPY = {
   message: "I design digital products, I build the software, and I work with AI.",
-  image: "/intro/replay.png",
+  image: "/intro/replay.webp",
 };

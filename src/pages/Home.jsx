@@ -1,59 +1,29 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
 import Footer from "../components/layout/Footer";
 import Seo from "../components/seo/Seo";
-import OptimizedImage from "../components/shared/OptimizedImage";
-import { departmentsWithWork, getDepartment, projectDiscipline } from "../content/departments";
-import Frame from "../components/paper/Frame";
-import homePortrait from "../assets/home/portrait.png";
-
-import { displayImage, projectImage } from "../lib/media";
-import { sortProjectsNewestFirst } from "../lib/projectData";
-import { useSiteSettings } from "../providers/siteSettingsContext";
-import { NOTES_LABEL } from "../content/labels";
-import { formatBlogDate, loadAllPosts } from "../lib/blogData";
+import BuiltList from "../components/motion/BuiltList";
+import ContactBadge from "../components/motion/ContactBadge";
+import HeroFeeds from "../components/motion/HeroFeeds";
+import MagnetMark from "../components/motion/MagnetMark";
+import Playground from "../components/motion/Playground";
+import SectionDivider from "../components/motion/SectionDivider";
+import ServicesAccord from "../components/motion/ServicesAccord";
+import WhyLine from "../components/motion/WhyLine";
+import WorkCarousel from "../components/motion/WorkCarousel";
+import FaqGeo from "../components/geo/FaqGeo";
+import ProcessGeo from "../components/geo/ProcessGeo";
+import QuotesGeo from "../components/geo/QuotesGeo";
+import { BlockRise } from "../components/geo/Reveal";
+import SignCloseGeo from "../components/geo/SignCloseGeo";
+import ToolsGeo from "../components/geo/ToolsGeo";
+import { HOME_WORKED_WITH } from "../content/homeWorkedWith";
+import { bookCallHref } from "../lib/bookCall";
 import { loadAllProjects } from "../lib/projectData";
-import { SITE_NAME } from "../lib/site";
+import { PAGE_COPY } from "../lib/site";
 import "./home/home-layout.css";
 
-const RECENT_PRACTICES = ["product-design", "software-engineering", "ai-machine-learning"];
-
-function latestFromEachPractice(projects) {
-  const list = Array.isArray(projects) ? projects : [];
-  const picks = RECENT_PRACTICES.map((slug) => {
-    const inPractice = list.filter((project) => projectDiscipline(project) === slug);
-    const real = inPractice.filter((project) => !project.sample);
-    return sortProjectsNewestFirst(real.length ? real : inPractice)[0];
-  }).filter(Boolean);
-  return sortProjectsNewestFirst(picks);
-}
-
-const localHeroFiles = import.meta.glob("../assets/hero/portrait.*", {
-  eager: true,
-  import: "default",
-});
-const localHero = Object.values(localHeroFiles).find((src) => src && !String(src).includes("/placeholders/")) || "";
-const localAboutFiles = import.meta.glob("../assets/about/portrait.*", {
-  eager: true,
-  import: "default",
-});
-const localAbout = Object.values(localAboutFiles).find((src) => src && !String(src).includes("/placeholders/")) || "";
-
-function plain(value) {
-  return String(value ?? "").replace(/\s+/g, " ").trim();
-}
-
 export default function Home() {
-  const navigate = useNavigate();
-  const settings = useSiteSettings();
   const [projects, setProjects] = useState([]);
-  const [posts, setPosts] = useState([]);
-  const heroImages = (settings?.heroImages || [])
-    .filter((src) => src && !String(src).includes("/placeholders/"))
-    .slice(0, 2);
-  const heroSrc = heroImages[0] || localHero;
-  const aboutSrc = displayImage(settings?.aboutPortrait, settings?.portrait) || localAbout;
-  const visibleDepartments = departmentsWithWork(projects);
 
   useEffect(() => {
     let active = true;
@@ -62,157 +32,132 @@ export default function Home() {
     }).catch(() => {
       if (active) setProjects([]);
     });
-    loadAllPosts().then((items) => {
-      if (active) setPosts(Array.isArray(items) ? items.slice(0, 3) : []);
-    }).catch(() => {
-      if (active) setPosts([]);
-    });
     return () => {
       active = false;
     };
   }, []);
 
-  const selected = latestFromEachPractice(projects);
-  const openWork = () => navigate("/work");
-
   return (
-    <main className="bnd homePage">
+    <main className="bnd homePage mercyHome" id="top">
       <Seo
-        title={`Bodunde Emmanuel Olatunde | Product Design, Software and AI | ${SITE_NAME}`}
-        description="Bodunde Emmanuel Olatunde is a product designer, full-stack software engineer, and AI practitioner at Bndlabs."
+        title={PAGE_COPY.home.title}
+        description={PAGE_COPY.home.description}
         canonicalPath="/"
       />
 
-      <section className={`shell homeHero has-figure${heroSrc ? "" : " is-type"}`}>
+      <section className="shell homeHero is-full" data-section-end>
         <div className="homeIntro">
-          <h1>
-            Bodunde
-            <br />
-            <em>Emmanuel</em>
-            <br />
-            Olatunde
-          </h1>
+          <p className="homeWave" aria-hidden="true">
+            <span className="geoEmoji" />
+            <i className="fi fi-rs-hand-wave waveHand" />
+          </p>
+          <BlockRise as="h1" className="homeTitleRise" stagger={0.11}>
+            <span data-peek>I’m a designer</span>
+            <em data-peek className="is-purple">with a human-first</em>
+            <span data-peek>approach.</span>
+          </BlockRise>
           <ul className="homeRoles">
-            <li>Product Designer &amp; UI/UX Specialist</li>
-            <li>Full-Stack Software Engineer</li>
-            <li>AI &amp; Machine Learning</li>
+            <li>Product design</li>
+            <li>AI-native designer</li>
           </ul>
           <p className="homeLead">
-            I design digital products, build software, and work with AI to create useful solutions.
+            Hi <i className="fi fi-rs-hand-wave waveHand is-inline" aria-hidden="true" />, I’m Emmanuel, an AI-native designer working where design,
+            technology and human experience meet. I design technology and build the experience:
+            messy when it needs to be, manual when it matters.
           </p>
           <div className="actions">
-            <button className="liquid is-solid" type="button" onClick={openWork}>Work</button>
-            <Link className="liquid is-line" to="/contact">Contact</Link>
+            <a className="liquid is-line" href="#work" data-cursor="hover">See my work</a>
+            <a className="liquid is-solid" href={bookCallHref()} target="_blank" rel="noreferrer" data-cursor="hover">Book a call</a>
           </div>
         </div>
-        {heroSrc ? (
-          <div className="homeMark">
-            <Frame src={heroSrc} alt="Bodunde Emmanuel Olatunde" />
-          </div>
-        ) : null}
-        <figure className="homeFigure" aria-hidden="true">
-          <img src={homePortrait} alt="" />
-        </figure>
-      </section>
-
-      <section className="homeShell homeWork" aria-labelledby="selected-title">
-        <div className="bandHead">
-          <h2 id="selected-title">Recent Work</h2>
-          <Link to="/work">Work</Link>
-        </div>
-        <div className="studyRows">
-          {selected.map((project, index) => {
-            const department = getDepartment(projectDiscipline(project));
-            return (
-            <article key={project.slug} className={index % 2 ? "is-flip" : undefined}>
-              <Link to={`/work/${project.slug}`}>
-                <figure className="shot">
-                  <span>
-                    <OptimizedImage src={projectImage(project)} alt="" />
-                  </span>
-                </figure>
-                <div>
-                  <span className="meta categoryTag">{department?.index || `0${index + 1}`} · {plain(project.category) || department?.title}</span>
-                  {project.sample ? <span className="sampleTag">SAMPLE</span> : null}
-                  <h3>{plain(project.title)}</h3>
-                  <p className="clamp">{plain(project.summary || project.description)}</p>
-                </div>
-              </Link>
-            </article>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="homeShell band" aria-labelledby="practices-title">
-        <div className="bandHead">
-          <h2 id="practices-title">Work</h2>
-          <button type="button" onClick={openWork}>See all</button>
-        </div>
-        <div className="deptGrid">
-          {visibleDepartments.map((department) => {
-            const match = projects.find((project) => projectDiscipline(project) === department.slug);
-            const shown = projectImage(match);
-            return (
-            <Link key={department.slug} className={`deptCard${shown ? "" : " is-text"}`} data-practice={department.slug} to={`/work/${department.slug}`}>
-              {shown ? (
-                <div className="deptVisual">
-                  <OptimizedImage src={shown} alt="" />
-                </div>
-              ) : null}
-              <div>
-                <span className="meta">{department.index}</span>
-                <strong>{department.title}</strong>
-                <p className="clamp">{department.summary}</p>
-              </div>
-            </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className={`homeShell band homeAbout${aboutSrc ? "" : " is-type"}`} aria-labelledby="about-title">
-        {aboutSrc ? <Frame src={aboutSrc} alt="Bodunde Emmanuel Olatunde" variant="portrait" /> : null}
-        <div>
-          <h2 id="about-title">About</h2>
-          <p>
-            I design digital products, build software, and work with AI to create useful solutions. Product design comes first, then software engineering, then AI.
-          </p>
-          <div className="actions">
-            <Link className="liquid is-solid" to="/about">About me</Link>
+        <HeroFeeds projects={projects} />
+        <div className="workedWith">
+          <p className="meta">Worked with</p>
+          <div className="workedRail" aria-label="Brands I’ve worked with">
+            <ul className="workedTrack">
+              {HOME_WORKED_WITH.map((item) => (
+                <li key={item.slug} title={item.name}>
+                  <MagnetMark
+                    label={item.name}
+                    color={item.color}
+                    logo={`/brands/${item.slug}.${item.ext || "svg"}`}
+                  />
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
+        <SectionDivider />
       </section>
 
-      <section className="homeShell band" aria-labelledby="notes-title">
-        <div className="bandHead">
-          <div>
-            <h2 id="notes-title">{NOTES_LABEL}</h2>
+      <WorkCarousel projects={projects} />
+      <WhyLine />
+      <Playground projects={projects} />
+      <ServicesAccord />
+
+      <section className="geoSec geoPack" id="process" data-section-end aria-labelledby="process-title">
+        <div className="mercyShell">
+          <div className="sec-head">
+            <p className="meta">My process</p>
+            <h2 className="sec-title" id="process-title">How I work</h2>
+            <p className="sec-lede">Five steps. Scroll lights the color. Hover kicks the block.</p>
           </div>
-          <Link to="/notes">All notes</Link>
+          <ProcessGeo />
         </div>
-        <ul className="noteList">
-          {posts.map((post) => (
-            <li key={post.slug}>
-              <Link to={post.href || `/notes/${post.slug}`}>
-                <span className="noteTag">{post.tag || "Note"}</span>
-                <strong>{plain(post.title)}</strong>
-                <em>{formatBlogDate(post.date)}{post.readTime ? ` · ${plain(post.readTime)}` : ""}</em>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <SectionDivider />
       </section>
 
-      <section className="homeShell homeClose" aria-labelledby="invite-title">
-        <h2 id="invite-title">Start a <em>project</em></h2>
-        <p>Send a note about a product, a build, or an AI project.</p>
-        <div className="actions">
-          <Link className="liquid is-solid" to="/contact">Contact</Link>
+      <section className="geoSec geoPack" id="tools" data-section-end aria-labelledby="tools-title">
+        <div className="mercyShell">
+          <div className="sec-head">
+            <p className="meta">Stack</p>
+            <h2 className="sec-title" id="tools-title">What I work with</h2>
+            <p className="sec-lede">Figma at the hub. Real logos, listed clean.</p>
+          </div>
+          <div className="tools">
+            <div className="tools-side">
+              <p>Design, AI, and build tools I reach for every week.</p>
+            </div>
+            <ToolsGeo />
+          </div>
         </div>
+        <SectionDivider />
       </section>
 
-      <Footer />
+      <BuiltList />
+
+      <section className="geoSec geoPack" id="faq" data-section-end aria-labelledby="faq-title">
+        <div className="mercyShell">
+          <div className="sec-head">
+            <p className="meta">FAQ</p>
+            <h2 className="sec-title" id="faq-title">Questions</h2>
+          </div>
+          <FaqGeo />
+        </div>
+        <SectionDivider />
+      </section>
+
+      <section className="geoSec geoPack" id="testimonials" data-section-end aria-labelledby="say-title">
+        <div className="mercyShell">
+          <div className="sec-head">
+            <p className="meta">Testimonials</p>
+            <h2 className="sec-title" id="say-title">What people say</h2>
+            <p className="sec-lede">Notes from people I’ve designed and built with.</p>
+          </div>
+          <QuotesGeo />
+        </div>
+        <SectionDivider />
+      </section>
+
+      <ContactBadge />
+
+      <section className="geoSec signOff geoPack" data-section-end aria-labelledby="close-title">
+        <div className="mercyShell">
+          <h2 id="close-title" className="srOnly">Close</h2>
+          <SignCloseGeo />
+          <Footer />
+        </div>
+      </section>
     </main>
   );
 }

@@ -1,0 +1,806 @@
+/* Case study — geometric product / work detail
+   Refs: Pinterest geometric product details + UX case study stacks
+   Language: hard edges, spec-sheet meta, numbered rows, accent bands
+*/
+
+.casePage {
+  --cs-line: 1.5px solid var(--text);
+  --cs-soft: 1.5px solid color-mix(in srgb, var(--text) 28%, transparent);
+  /* Same site background as every other page — no special grid fill */
+  background: var(--bg);
+  color: var(--text);
+  padding-bottom: 64px;
+}
+
+.casePage .csWrap {
+  width: min(1100px, calc(100% - 40px));
+  margin-inline: auto;
+}
+
+.csCrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 24px 0 18px;
+  font: 500 12px/1.3 "IBM Plex Mono", monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.csCrumbs a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.csCrumbs a:hover {
+  color: var(--accent);
+}
+
+.csCrumbs .is-here {
+  color: var(--text);
+}
+
+.csHero {
+  display: grid;
+  gap: 0;
+  padding: 0 0 8px;
+}
+
+.csIndex {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+
+.csIndex span {
+  display: inline-grid;
+  place-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border: var(--cs-line);
+  background: var(--surface);
+  font: 700 11px/1 "IBM Plex Mono", monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.csIndex .is-live,
+.csMeta .is-live dd {
+  position: relative;
+  background: color-mix(in srgb, #22c55e 16%, var(--surface));
+  color: #15803d;
+  border-color: #22c55e;
+  box-shadow: 0 0 0 0 color-mix(in srgb, #22c55e 55%, transparent);
+  animation: liveGlow 1.8s ease-in-out infinite;
+}
+
+.csMeta .is-live {
+  background: color-mix(in srgb, #22c55e 10%, var(--surface));
+}
+
+.csMeta .is-live dt {
+  color: #15803d;
+}
+
+@keyframes liveGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, #22c55e 0%, transparent), 0 0 10px color-mix(in srgb, #22c55e 40%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, #22c55e 22%, transparent), 0 0 20px color-mix(in srgb, #22c55e 60%, transparent);
+  }
+}
+
+.csIndex .is-band {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--text);
+}
+
+.csName {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  font: 600 14px/1.2 "IBM Plex Mono", monospace;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+.csName img {
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+  border: var(--cs-line);
+  background: var(--surface);
+}
+
+.csTitle {
+  margin: 0;
+  max-width: 14ch;
+  font-family: "Archivo", "Space Grotesk", sans-serif;
+  font-size: clamp(40px, 7.2vw, 72px);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+.csSub {
+  margin: 18px 0 0;
+  max-width: 54ch;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.csTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.csTags li {
+  padding: 7px 12px;
+  border: var(--cs-line);
+  background: var(--surface);
+  font: 600 12px/1 "IBM Plex Mono", monospace;
+  letter-spacing: 0.03em;
+  color: var(--text);
+}
+
+.csTags li:nth-child(2) {
+  background: color-mix(in srgb, var(--geo-lime, #B8F255) 22%, var(--surface));
+}
+
+.csTags li:nth-child(3) {
+  background: color-mix(in srgb, var(--geo-cyan, #5EEAD4) 22%, var(--surface));
+}
+
+/* Spec-sheet meta — bordered cells like product details */
+.csMeta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 28px 0 0;
+  border: var(--cs-line);
+  background: var(--surface);
+}
+
+.csMeta div {
+  margin: 0;
+  padding: 14px 16px;
+  border-right: var(--cs-soft);
+  border-bottom: var(--cs-soft);
+  min-width: 0;
+}
+
+.csMeta div:nth-child(3n) {
+  border-right: 0;
+}
+
+.csMeta div:nth-last-child(-n + 3) {
+  border-bottom: 0;
+}
+
+.csMeta dt {
+  margin: 0;
+  font: 600 11px/1.3 "IBM Plex Mono", monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.csMeta dd {
+  margin: 8px 0 0;
+  font: 700 15px/1.35 "Space Grotesk", sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.csActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.csActions .liquid {
+  border-radius: 0 !important;
+}
+
+.casePage .csActions .liquid.is-solid,
+.casePage .csEnd .liquid.is-solid {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.casePage .csActions .liquid:hover,
+.casePage .csActions .liquid:focus-visible,
+.casePage .csEnd .liquid:hover,
+.casePage .csEnd .liquid:focus-visible {
+  color: var(--on-accent);
+  box-shadow: 4px 4px 0 var(--accent);
+}
+
+/* Cover — product hero plane with corner ticks + accent band */
+.csCover {
+  position: relative;
+  margin: 32px auto 0;
+  width: min(1100px, calc(100% - 40px));
+}
+
+.csCover::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  background: var(--accent);
+  z-index: 2;
+}
+
+.csCover .paperFrame,
+.csCover figure {
+  margin: 0;
+  border: var(--cs-line);
+  border-radius: 0 !important;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 6px 6px 0 color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.csCover img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.csSec {
+  margin-top: 0;
+  padding: 40px 0 4px;
+  scroll-margin-top: 96px;
+}
+
+.csRow {
+  display: grid;
+  grid-template-columns: minmax(140px, 180px) minmax(0, 1fr);
+  gap: 16px 40px;
+  align-items: start;
+}
+
+.csK {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  font: 700 15px/1.3 "Space Grotesk", sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.csK::before {
+  content: attr(data-n);
+  width: fit-content;
+  padding: 4px 8px;
+  border: var(--cs-line);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  font: 700 11px/1 "IBM Plex Mono", monospace;
+  letter-spacing: 0.08em;
+  color: var(--text);
+}
+
+.csV {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 0 0 0 20px;
+  border-left: var(--cs-line);
+}
+
+.csV > * {
+  margin: 0;
+}
+
+.csV p,
+.csV li {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+.csLead {
+  color: var(--text) !important;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.csProblems {
+  display: grid;
+  gap: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: var(--cs-line);
+  background: var(--surface);
+}
+
+.csProblems li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 4px 14px;
+  align-items: start;
+  padding: 16px 18px;
+  border-bottom: var(--cs-soft);
+}
+
+.csProblems li:last-child {
+  border-bottom: 0;
+}
+
+.csProblems li:nth-child(odd) {
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+}
+
+.csProblems span {
+  grid-row: 1 / span 2;
+  font: 700 13px/1 "IBM Plex Mono", monospace;
+  color: var(--accent);
+  padding-top: 2px;
+}
+
+.csProblems strong {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.csProblems p {
+  grid-column: 2;
+  margin: 0;
+}
+
+/* Results — clean metric sheet, never overlays media */
+.csResults {
+  display: grid;
+  gap: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: var(--cs-line);
+  background: var(--surface);
+  position: relative;
+  z-index: 1;
+}
+
+.csResults li {
+  display: grid;
+  gap: 6px;
+  padding: 16px 18px;
+  border-bottom: var(--cs-soft);
+}
+
+.csResults li:last-child {
+  border-bottom: 0;
+}
+
+.csResults li:nth-child(odd) {
+  background: color-mix(in srgb, var(--geo-lime, #B8F255) 8%, var(--surface));
+}
+
+.csResults strong {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.csResults p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.csImages {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+  overflow: visible;
+}
+
+.csImages.is-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.csImages .paperFrame,
+.csImages figure {
+  position: relative;
+  z-index: 0;
+  margin: 0;
+  border: var(--cs-line);
+  border-radius: 0 !important;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.csImages img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.csEnd {
+  margin-top: 16px;
+  padding-top: 8px;
+}
+
+.csTalk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 22px 20px;
+  border: var(--cs-line);
+  background:
+    linear-gradient(90deg, var(--accent) 0 8px, transparent 8px),
+    var(--surface);
+}
+
+.csTalk p {
+  margin: 0;
+  padding-left: 12px;
+  font: 700 20px/1.25 "Space Grotesk", sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.csTalkActs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.csLove {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+  padding: 18px 20px;
+  border: var(--cs-line);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, #e11d48 12%, transparent), transparent 50%),
+    var(--surface);
+  box-shadow: 4px 4px 0 color-mix(in srgb, #e11d48 45%, transparent);
+}
+
+.csLoveIc {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid #e11d48;
+  background: color-mix(in srgb, #e11d48 14%, var(--surface));
+  color: #e11d48;
+  font-size: 18px;
+  flex: 0 0 auto;
+}
+
+.csLoveTxt {
+  flex: 1 1 200px;
+  display: grid;
+  gap: 4px;
+}
+
+.csLoveTxt strong {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+
+.csLoveTxt span {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.csLoveActs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.csLoveActs .is-on {
+  background: #e11d48;
+  border-color: #e11d48;
+  color: #fff;
+}
+
+.csComments {
+  margin-top: 28px;
+  padding: 18px 0 0;
+  border-top: var(--cs-line);
+}
+
+.csCommentsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.csCommentsHead h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  letter-spacing: -0.03em;
+}
+
+.csCommentList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: var(--cs-line);
+  background: var(--surface);
+}
+
+.csCommentList li {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border-bottom: var(--cs-soft);
+}
+
+.csCommentList li:last-child {
+  border-bottom: 0;
+}
+
+.csCommentList strong {
+  font: 600 12px/1 "IBM Plex Mono", monospace;
+  color: var(--accent);
+}
+
+.csCommentList p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.csCommentEmpty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* Shared modal chrome for comments (mirrors About wall form) */
+.casePage .wallModal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: color-mix(in srgb, var(--text) 45%, transparent);
+}
+
+.casePage .wallForm {
+  width: min(440px, 100%);
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border: var(--cs-line);
+  background: var(--bg);
+  box-shadow: 6px 6px 0 var(--accent);
+}
+
+.casePage .wallForm h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: -0.03em;
+}
+
+.casePage .wallForm label {
+  display: grid;
+  gap: 6px;
+  font: 600 12px/1.2 "IBM Plex Mono", monospace;
+  color: var(--text-muted);
+}
+
+.casePage .wallForm input,
+.casePage .wallForm textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: var(--cs-line);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: 500 14px/1.4 "Space Grotesk", sans-serif;
+}
+
+.casePage .wallFormActs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.csMore {
+  margin-top: 48px;
+}
+
+.csMoreHead {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: var(--cs-line);
+}
+
+.csMoreHead h2 {
+  margin: 0;
+  font-family: "Archivo", "Space Grotesk", sans-serif;
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+}
+
+.csMoreGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.csMoreCard {
+  position: relative;
+  display: grid;
+  gap: 0;
+  color: inherit;
+  text-decoration: none;
+  border: var(--cs-line);
+  background: var(--surface);
+  overflow: hidden;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.csMoreCard::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: var(--band, var(--accent));
+  z-index: 1;
+}
+
+.csMoreCard:nth-child(1) { --band: var(--accent); }
+.csMoreCard:nth-child(2) { --band: var(--geo-lime, #B8F255); }
+.csMoreCard:nth-child(3) { --band: var(--geo-cyan, #5EEAD4); }
+
+.csMoreCard:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 4px 4px 0 var(--band, var(--accent));
+}
+
+.csMoreShot {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-bottom: var(--cs-line);
+  background: var(--surface-alt, var(--surface));
+}
+
+.csMoreShot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.csMoreCard b {
+  padding: 12px 12px 0 16px;
+  font-size: 16px;
+  letter-spacing: -0.025em;
+}
+
+.csMoreCard em {
+  padding: 4px 12px 14px 16px;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-family: "IBM Plex Mono", monospace;
+  letter-spacing: 0.02em;
+}
+
+.casePage .sectionDivider {
+  margin-top: 36px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+}
+
+@media (max-width: 900px) {
+  .csMeta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .csMeta div:nth-child(3n) {
+    border-right: var(--cs-soft);
+  }
+
+  .csMeta div:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .csMeta div:nth-last-child(-n + 3) {
+    border-bottom: var(--cs-soft);
+  }
+
+  .csMeta div:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+}
+
+@media (max-width: 800px) {
+  .csRow {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .csV {
+    padding-left: 14px;
+  }
+
+  .csTitle {
+    max-width: none;
+    font-size: clamp(36px, 12vw, 52px);
+  }
+
+  .csMoreGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .csImages.is-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .csCover .paperFrame,
+  .csCover figure {
+    box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+}
+
+@media (max-width: 520px) {
+  .csMeta {
+    grid-template-columns: 1fr;
+  }
+
+  .csMeta div {
+    border-right: 0;
+  }
+
+  .csMeta div:nth-last-child(-n + 2) {
+    border-bottom: var(--cs-soft);
+  }
+
+  .csMeta div:last-child {
+    border-bottom: 0;
+  }
+
+  .csProblems li {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+}

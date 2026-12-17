@@ -1,0 +1,140 @@
+/* Bridge Claude geo pack into Bndlabs — light-first, multi-color, sharp. */
+
+.geoPack,
+.geoPack .mono {
+  --font-display: "Space Grotesk", "Archivo", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+:root,
+[data-theme="light"] {
+  --paper: #f9f8fd;
+  --paper-2: #efebfa;
+  --lilac: #ddd3f7;
+  --ink: #110e21;
+  --ink-2: #2a2540;
+  --mute: #6b6680;
+  --violet: #6d28d9;
+  --violet-hot: #7c3aed;
+  --violet-deep: #4c1d95;
+  --geo-lime: #b8f255;
+  --geo-cyan: #5eead4;
+  --geo-coral: #ff7a59;
+  --geo-amber: #f5c542;
+  --geo-sky: #7db7ff;
+}
+
+[data-theme="dark"] {
+  --paper: #1a1524;
+  --paper-2: #241c33;
+  --lilac: #3a3350;
+  --ink: #f4f1fb;
+  --ink-2: #d4cce8;
+  --mute: #9b92b3;
+  --violet: #c4b6f5;
+  --violet-hot: #ddd3f7;
+  --violet-deep: #6d28d9;
+  --geo-lime: #c8f56a;
+  --geo-cyan: #7af0dc;
+  --geo-coral: #ff8f73;
+  --geo-amber: #ffd56a;
+  --geo-sky: #9bccff;
+}
+
+.geoPack,
+.geoPack * {
+  border-radius: 0 !important;
+}
+
+.geoSec {
+  padding: 14px 0 18px;
+  background: var(--bg, var(--paper));
+}
+
+@media (min-width: 901px) {
+  .geoSec {
+    padding: 22px 0 28px;
+  }
+}
+
+/* No side stripe on the close / footer block */
+.geoSec.signOff {
+  background: var(--bg, var(--paper));
+}
+
+.geoSec .mercyShell {
+  max-width: var(--maxw, 1320px);
+}
+
+.geoSec .sec-head {
+  margin-bottom: 28px;
+}
+
+.geoSec .sec-meta {
+  display: none; /* no fake [03] Process labels */
+}
+
+.geoSec .sec-title {
+  grid-column: 1 / -1;
+  font-size: clamp(1.85rem, 3.5vw, 2.75rem);
+}
+
+.geoSec .sec-lede {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+  max-width: 48ch;
+}
+
+.grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9000;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+[data-theme="dark"] .grain {
+  opacity: 0.035;
+  mix-blend-mode: soft-light;
+}
+
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.whyCopy .tags-wrap {
+  margin-top: 18px;
+}
+
+.whyCopy .tags-field {
+  height: 280px !important;
+}
+
+.whyField.is-matter {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .process-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+  .tools-side,
+  .tools-matrix {
+    grid-column: 1 / -1 !important;
+  }
+}

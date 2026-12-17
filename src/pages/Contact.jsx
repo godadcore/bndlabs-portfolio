@@ -11,8 +11,10 @@
 import { useEffect, useRef, useState } from "react";
 import Footer from "../components/layout/Footer";
 import Frame from "../components/paper/Frame";
+import SectionDivider from "../components/motion/SectionDivider";
 import Seo from "../components/seo/Seo";
 import SocialLink from "../components/social/SocialLink";
+import { bookCallHref } from "../lib/bookCall";
 import { makeContactPayload, submitContactForm } from "../lib/contactForm";
 import { displayImage } from "../lib/media";
 import { CONTACT_EMAIL, PAGE_COPY, SOCIAL_LINKS } from "../lib/site";
@@ -143,19 +145,39 @@ export default function Contact() {
   };
 
   return (
-    <main className="bnd contactPage">
+    <main className="bnd geoPack contactPage">
       <Seo
         title={PAGE_COPY.contact.title}
         description={PAGE_COPY.contact.description}
         canonicalPath="/contact"
       />
-      <div className="pageFrame pageStack">
-      <header className="pageIntro">
-        <h1>Contact</h1>
-        <p>Send a note about a product, a build, or an AI project.</p>
+      <div className="mercyShell pageFrame pageStack">
+      <header className="pageIntro contactHero">
+        <p className="meta">Let’s talk</p>
+        <h1>Got something worth building?</h1>
+        <p>
+          Product design, software, or an AI-assisted build. Tell me what you’re working on,
+          what you need, and when you need it. I usually reply within a day.
+        </p>
+        <div className="contactHeroActs">
+          <a className="liquid is-solid" href={`mailto:${CONTACT_EMAIL}`} data-cursor="hover">Email me</a>
+          <a className="liquid is-line" href={bookCallHref()} target="_blank" rel="noreferrer" data-cursor="hover">Book a call</a>
+          {SOCIAL_LINKS.linkedin ? (
+            <a className="liquid is-line" href={SOCIAL_LINKS.linkedin} target="_blank" rel="noreferrer" data-cursor="hover">LinkedIn</a>
+          ) : null}
+        </div>
       </header>
+      <p className="contactStatus">
+        <span className="contactStatusDot" aria-hidden="true" />
+        <span>Open to full-time, contract, and freelance</span>
+        <span>· Usually replies within a day</span>
+      </p>
       <section className={`contactLayout${contactSrc ? " has-image" : ""}`}>
         <div className="contactCopy">
+          <div className="contactFormHead">
+            <p className="meta">Project brief</p>
+            <strong>Start a project</strong>
+          </div>
           <form className="formGrid" onSubmit={onSubmit} noValidate>
             <div className="formTrap" aria-hidden="true">
               <label>
@@ -196,7 +218,7 @@ export default function Contact() {
               {status === "sending" ? "Sending" : "Send message"}
             </button>
             {status === "success" ? (
-              <p className="formNote is-success" role="status">Message sent. A confirmation is on its way to your inbox.</p>
+              <p className="formNote is-success" role="status">Got it. I’ll reply soon, and a confirmation is on its way to your inbox.</p>
             ) : null}
             {status === "error" ? (
               <p className="formNote is-error" role="alert">{error}</p>
@@ -205,7 +227,10 @@ export default function Contact() {
         </div>
         <aside className="contactAside">
           {contactSrc ? <Frame src={contactSrc} alt="Bodunde Emmanuel Olatunde" variant="cover" /> : null}
+          <p className="contactAsideLabel">Email</p>
           <a className="contactMail" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+          <p className="contactAsideNote">Prefer WhatsApp or a short call? Use Book a call above.</p>
+          <p className="contactAsideLabel">Elsewhere</p>
           <nav className="socialIcons" aria-label="Social">
             {SOCIAL.map(([label, href, Icon]) => (
               <SocialLink key={label} label={label} href={href}>
@@ -216,6 +241,7 @@ export default function Contact() {
         </aside>
       </section>
       </div>
+      <SectionDivider />
       <Footer />
     </main>
   );

@@ -1,0 +1,650 @@
+/* Geometric About — portraits, listed timeline, hard tools */
+
+.aboutPage {
+  padding-bottom: 40px;
+}
+
+.aboutPage .mercyShell.pageFrame {
+  padding-inline: clamp(12px, 2.5vw, 24px);
+  box-sizing: border-box;
+}
+
+.aboutCrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 24px 0 0;
+  padding-inline: 2px;
+  font: 500 12px/1.3 "IBM Plex Mono", monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.aboutCrumbs a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.aboutCrumbs a:hover {
+  color: var(--accent);
+}
+
+.aboutCrumbs .is-here {
+  color: var(--text);
+}
+
+.aboutHero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(260px, 360px);
+  gap: 28px 40px;
+  align-items: start;
+  padding: 28px 2px 22px;
+  border-bottom: 1.5px solid var(--text);
+  margin-bottom: 8px;
+}
+
+.aboutHeroCopy {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.aboutHeroShot {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  max-width: 360px;
+  justify-self: end;
+  border: 1.5px solid var(--text);
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: 6px 6px 0 color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.aboutHeroShot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  max-height: 460px;
+  object-fit: cover;
+  object-position: center top;
+  filter: none;
+}
+
+.aboutHeroShot figcaption {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1.5px solid color-mix(in srgb, var(--footer-ink) 35%, transparent);
+  background: color-mix(in srgb, var(--footer) 82%, transparent);
+  color: var(--footer-ink);
+  font: 600 13px/1.35 "Space Grotesk", sans-serif;
+  letter-spacing: -0.015em;
+}
+
+.aboutHero .meta {
+  margin: 0;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font: 600 11px/1 "IBM Plex Mono", monospace;
+}
+
+.aboutHero h1 {
+  margin: 0;
+  font-size: clamp(30px, 4.8vw, 48px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  max-width: 16ch;
+  text-wrap: balance;
+}
+
+.aboutFacts {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  margin: 18px 0 0;
+  border: 1.5px solid var(--text);
+  background: var(--surface);
+}
+
+.aboutFacts div {
+  display: grid;
+  grid-template-columns: minmax(100px, 120px) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  margin: 0;
+  padding: 12px 16px 12px 18px;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--text) 28%, transparent);
+}
+
+.aboutFacts div:last-child {
+  border-bottom: 0;
+}
+
+.aboutFacts dt {
+  margin: 0;
+  font: 600 11px/1.3 "IBM Plex Mono", monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.aboutFacts dd {
+  margin: 8px 0 0;
+  font: 600 14px/1.45 "Space Grotesk", sans-serif;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.aboutHero .roles {
+  margin: 0;
+  color: var(--text-muted);
+  font: 500 13px/1.4 "IBM Plex Mono", monospace;
+}
+
+.aboutHero .lead {
+  margin: 6px 0 0;
+  max-width: 48ch;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.aboutPortraitsGeo {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 8px 0 24px;
+  max-width: 920px;
+}
+
+.aboutShot {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.aboutShot figcaption {
+  padding: 0 2px 0 4px;
+  font: 500 12px/1.4 "IBM Plex Mono", monospace;
+  color: var(--text-muted);
+}
+
+.aboutPhotoNote {
+  margin: 0 0 12px;
+  font: 500 12px/1.4 "IBM Plex Mono", monospace;
+  color: var(--text-muted);
+}
+
+.aboutLoves {
+  margin-top: 22px;
+}
+
+.aboutLoves h3 {
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+
+.aboutLoves ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aboutLoves li {
+  padding: 8px 12px;
+  border: 1.5px solid var(--text);
+  background: color-mix(in srgb, var(--love, var(--accent)) 18%, var(--surface));
+  font: 600 13px/1 "Space Grotesk", sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.aboutClose {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 8px 0 24px;
+  padding: 20px;
+  border: 1.5px solid var(--text);
+  background:
+    linear-gradient(90deg, var(--accent) 0 8px, transparent 8px),
+    var(--surface);
+}
+
+.aboutClose p {
+  margin: 0;
+  padding-left: 10px;
+  font: 700 20px/1.25 "Space Grotesk", sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.aboutClose .aboutActions {
+  margin-top: 0;
+}
+
+/* Note wall — geometric sticky board */
+.aboutWall {
+  margin: 8px 0 28px;
+}
+
+.aboutWallLede {
+  margin: 0 0 14px;
+  max-width: 52ch;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.aboutWall .aboutSecHead {
+  display: grid;
+  gap: 8px;
+  align-items: start;
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.aboutWall .aboutSecHead .meta {
+  margin: 0;
+}
+
+.wallToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 12px;
+}
+
+.wallZoom {
+  min-width: 48px;
+  text-align: center;
+  font: 600 12px/1 "IBM Plex Mono", monospace;
+}
+
+.wallStageWrap {
+  border: 1.5px solid var(--text);
+  background: var(--surface);
+}
+
+.wallStage {
+  position: relative;
+  height: min(560px, 70vh);
+  overflow: auto;
+  background:
+    linear-gradient(color-mix(in srgb, var(--text) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--text) 6%, transparent) 1px, transparent 1px),
+    var(--surface);
+  background-size: 24px 24px, 24px 24px, auto;
+  cursor: grab;
+}
+
+.wallStage:active {
+  cursor: grabbing;
+}
+
+.wallCanvas {
+  position: relative;
+  width: 1400px;
+  height: 900px;
+  transform-origin: 0 0;
+}
+
+.wallNote {
+  position: absolute;
+  display: grid;
+  gap: 12px;
+  min-height: 120px;
+  padding: 14px;
+  border: 1.5px solid var(--text);
+  background: var(--paper-2, var(--surface));
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--text) 35%, transparent);
+  touch-action: none;
+  user-select: none;
+}
+
+.wallNote.is-lilac { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+.wallNote.is-lime { background: color-mix(in srgb, var(--geo-lime, #B8F255) 34%, var(--surface)); }
+.wallNote.is-cyan { background: color-mix(in srgb, var(--geo-cyan, #5EEAD4) 30%, var(--surface)); }
+.wallNote.is-coral { background: color-mix(in srgb, var(--geo-coral, #FF7A59) 28%, var(--surface)); }
+.wallNote.is-amber { background: color-mix(in srgb, var(--geo-amber, #F5C542) 32%, var(--surface)); }
+.wallNote.is-paper { background: var(--surface); }
+
+.wallNote p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.wallNote footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.wallNote footer b {
+  font: 600 11px/1 "IBM Plex Mono", monospace;
+  color: var(--text-muted);
+}
+
+.wallNote footer button {
+  border: 1.5px solid var(--text);
+  background: var(--surface);
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
+.wallNote.is-liked footer button {
+  background: #e11d48;
+  border-color: #e11d48;
+  color: #fff;
+}
+
+.wallHint {
+  margin: 0;
+  padding: 10px 12px;
+  border-top: 1.5px solid var(--text);
+  font: 500 12px/1 "IBM Plex Mono", monospace;
+  color: var(--text-muted);
+}
+
+.wallModal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: color-mix(in srgb, var(--text) 45%, transparent);
+}
+
+.wallForm {
+  width: min(440px, 100%);
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border: 1.5px solid var(--text);
+  background: var(--bg);
+  box-shadow: 6px 6px 0 var(--accent);
+}
+
+.wallForm h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: -0.03em;
+}
+
+.wallForm label,
+.wallForm fieldset {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: 600 12px/1.2 "IBM Plex Mono", monospace;
+  color: var(--text-muted);
+}
+
+.wallForm input,
+.wallForm textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1.5px solid var(--text);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: 500 14px/1.4 "Space Grotesk", sans-serif;
+}
+
+.wallColors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wallSwatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1.5px solid var(--text);
+  cursor: pointer;
+}
+
+.wallSwatch input {
+  width: auto;
+  accent-color: var(--accent);
+}
+
+.wallSwatch.is-lilac { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+.wallSwatch.is-lime { background: color-mix(in srgb, var(--geo-lime, #B8F255) 34%, var(--surface)); }
+.wallSwatch.is-cyan { background: color-mix(in srgb, var(--geo-cyan, #5EEAD4) 30%, var(--surface)); }
+.wallSwatch.is-coral { background: color-mix(in srgb, var(--geo-coral, #FF7A59) 28%, var(--surface)); }
+.wallSwatch.is-amber { background: color-mix(in srgb, var(--geo-amber, #F5C542) 32%, var(--surface)); }
+
+.wallFormActs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.aboutPortraitsGeo .paperFrame,
+.aboutPortraitsGeo .paperFrame.is-portrait,
+.aboutPortraitsGeo figure {
+  width: 100% !important;
+  max-width: none;
+  padding: 0 !important;
+  border: 1.5px solid var(--text);
+  border-radius: 0 !important;
+  overflow: hidden;
+  margin: 0;
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.aboutPortraitsGeo .paperFrame.is-portrait .paperStage,
+.aboutPortraitsGeo .paperStage {
+  width: 100% !important;
+}
+
+.aboutPortraitsGeo img,
+.aboutPortraitsGeo .paperMat img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  max-height: 260px;
+  object-fit: cover;
+  object-position: center 18%;
+  display: block;
+  filter: none !important;
+}
+
+/* Keep faces in frame — never crop heads */
+.aboutShot.is-face img,
+.aboutShot.is-face .paperMat img {
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.aboutShot.is-top img,
+.aboutShot.is-top .paperMat img {
+  object-position: center top;
+}
+
+.aboutSec {
+  margin: 0 0 28px;
+  padding: 0;
+}
+
+.aboutSecHead {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--text) 28%, transparent);
+}
+
+.aboutSecHead h2 {
+  margin: 0;
+  font-size: clamp(1.35rem, 3vw, 1.85rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.aboutPractice {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0 0;
+  list-style: none;
+  padding: 0;
+}
+
+.aboutPractice li {
+  padding: 16px;
+  border: 1.5px solid var(--text);
+  background: var(--surface);
+  display: grid;
+  gap: 8px;
+}
+
+.aboutPractice li:nth-child(1) { box-shadow: inset 4px 0 0 var(--violet, var(--accent)); }
+.aboutPractice li:nth-child(2) { box-shadow: inset 4px 0 0 var(--geo-cyan, #5ec8ff); }
+.aboutPractice li:nth-child(3) { box-shadow: inset 4px 0 0 var(--geo-lime, #b6ff3c); }
+.aboutPractice li:nth-child(4) { box-shadow: inset 4px 0 0 var(--geo-coral, #ff7a59); }
+
+.aboutPractice h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.aboutPractice p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.aboutTimeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--text);
+}
+
+.aboutTimeline li {
+  display: grid;
+  grid-template-columns: minmax(110px, 140px) 1fr;
+  gap: 14px;
+  padding: 14px 18px 14px 20px;
+  border-top: 1.5px solid color-mix(in srgb, var(--text) 22%, transparent);
+  background: var(--surface);
+}
+
+.aboutTimeline li:first-child { border-top: 0; }
+
+.aboutTimeline .meta {
+  margin: 0;
+  font: 600 11px/1.3 "IBM Plex Mono", monospace;
+  color: var(--accent);
+}
+
+.aboutTimeline strong {
+  display: block;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+
+.aboutTimeline p {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.aboutActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+@media (max-width: 900px) {
+  .aboutHero {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .aboutHeroShot {
+    justify-self: start;
+    max-width: 280px;
+    box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  .aboutHeroShot img {
+    max-height: 360px;
+  }
+
+  .aboutPortraitsGeo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: none;
+  }
+
+  .aboutPortraitsGeo img,
+  .aboutPortraitsGeo .paperMat img {
+    max-height: 220px;
+  }
+}
+
+@media (max-width: 720px) {
+  .aboutPortraitsGeo,
+  .aboutPractice {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .aboutPortraitsGeo img,
+  .aboutPortraitsGeo .paperMat img {
+    max-height: 200px;
+  }
+
+  .aboutTimeline li {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .wallCanvas {
+    width: 1000px;
+    height: 720px;
+  }
+
+  .aboutClose {
+    align-items: start;
+  }
+}

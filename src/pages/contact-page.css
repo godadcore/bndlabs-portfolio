@@ -1,29 +1,109 @@
+/* Contact — Pinterest brutalist / editorial contact refs
+   Huge email, availability strip, hard-edged form panel, zero radius
+*/
+
 .contactPage {
   background: var(--bg);
   color: var(--text);
+  padding-bottom: 48px;
 }
 
-.contactPage .pageIntro {
+.contactPage .contactHero {
   display: grid;
   gap: 12px;
-  max-width: 40rem;
+  max-width: 44rem;
+  padding: 28px 0 20px;
+  border-bottom: 1.5px solid var(--text);
+  margin-bottom: 22px;
 }
 
-.contactPage .pageIntro p {
-  max-width: 36rem;
+.contactPage .contactHero .meta {
+  margin: 0;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font: 600 11px/1 "IBM Plex Mono", monospace;
+}
+
+.contactPage .contactHero h1 {
+  margin: 0;
+  font-size: clamp(36px, 6.5vw, 58px);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.94;
+}
+
+.contactPage .contactHeroActs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.contactPage .pageIntro p,
+.contactPage .contactHero p {
+  max-width: 40rem;
+  margin: 0;
   color: var(--text-muted);
-  font: 400 18px/1.5 "Plus Jakarta Sans", sans-serif;
+  font: 400 16px/1.5 "Plus Jakarta Sans", sans-serif;
+}
+
+.contactPage .contactStatus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--text);
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+  font: 600 12px/1.35 "IBM Plex Mono", monospace;
+  letter-spacing: 0.04em;
+}
+
+.contactPage .contactStatusDot {
+  width: 10px;
+  height: 10px;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #22c55e 28%, transparent);
 }
 
 .contactPage .contactLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
+  gap: 14px;
   align-items: stretch;
 }
 
 .contactPage .contactCopy {
-  gap: 28px;
-  padding: 28px;
-  border: 1.5px solid var(--border);
+  display: grid;
+  gap: 18px;
+  padding: 0;
+  border: 1.5px solid var(--text);
   background: var(--surface);
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.contactPage .contactFormHead {
+  display: grid;
+  gap: 6px;
+  padding: 20px 24px 16px;
+  border-bottom: 1.5px solid var(--text);
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+}
+
+.contactPage .contactFormHead .meta {
+  margin: 0;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font: 600 11px/1 "IBM Plex Mono", monospace;
+}
+
+.contactPage .contactFormHead strong {
+  font: 800 22px/1.1 "Space Grotesk", sans-serif;
+  letter-spacing: -0.03em;
 }
 
 .contactPage .formTrap {
@@ -35,26 +115,37 @@
 }
 
 .contactPage .formGrid {
-  gap: 18px;
+  display: grid;
+  gap: 16px;
+  padding: 22px 24px 24px;
 }
 
 .contactPage .formRow {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: 16px;
 }
 
 .contactPage .formGrid label {
+  display: grid;
+  gap: 8px;
   color: var(--text);
+  font: 600 11px/1 "IBM Plex Mono", monospace;
   letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .contactPage .formGrid input,
 .contactPage .formGrid textarea {
-  border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+  border: 1.5px solid color-mix(in srgb, var(--accent) 42%, var(--border));
+  border-radius: 0;
   background: var(--bg);
+  color: var(--text);
   min-height: 48px;
   padding: 14px 16px;
+  font: 500 15px/1.4 "Plus Jakarta Sans", sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
   transition: border-color 160ms ease, background-color 160ms ease;
 }
 
@@ -77,13 +168,14 @@
 
 .contactPage .contactSubmit {
   width: fit-content;
-  min-width: 180px;
-  min-height: 48px;
+  min-width: 200px;
+  min-height: 50px;
   padding: 0 22px;
   border: 1.5px solid var(--accent);
+  border-radius: 0;
   background: var(--accent);
-  color: var(--bg);
-  font: 600 15px/1 "Space Grotesk", sans-serif;
+  color: var(--on-accent);
+  font: 700 15px/1 "Space Grotesk", sans-serif;
   letter-spacing: -0.02em;
   cursor: pointer;
 }
@@ -108,6 +200,8 @@
   background: var(--bg);
   color: var(--text);
   font: 500 15px/1.45 "Plus Jakarta Sans", sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .contactPage .formNote.is-success {
@@ -119,26 +213,82 @@
 }
 
 .contactPage .contactAside {
-  padding: 28px;
-  border: 1.5px solid var(--border);
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  padding: 24px;
+  border: 1.5px solid var(--text);
   background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.contactPage .contactAside .paperFrame,
+.contactPage .contactAside figure {
+  border: 1.5px solid var(--text);
+  border-radius: 0 !important;
+  overflow: hidden;
+  margin: 0;
+}
+
+.contactPage .contactAsideLabel {
+  margin: 0;
+  font: 600 10px/1 "IBM Plex Mono", monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
 .contactPage .contactMail {
+  display: block;
+  color: var(--text);
+  text-decoration: none;
+  font: 800 clamp(1.15rem, 2.8vw, 1.55rem)/1.15 "Space Grotesk", sans-serif;
+  letter-spacing: -0.035em;
+  word-break: break-word;
+}
+
+.contactPage .contactMail:hover,
+.contactPage .contactMail:focus-visible {
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-.contactPage .contactMail:hover,
-.contactPage .contactMail:focus-visible {
-  color: var(--text);
+.contactPage .contactAsideNote {
+  margin: 0;
+  color: var(--text-muted);
+  font: 400 14px/1.45 "Plus Jakarta Sans", sans-serif;
+}
+
+.contactPage .socialIcons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 @media (max-width: 767px) {
   .contactPage .contactCopy,
-  .contactPage .contactAside {
-    padding: 18px;
+  .contactPage .contactAside,
+  .contactPage .formGrid,
+  .contactPage .contactFormHead {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .contactPage .formGrid,
+  .contactPage .contactFormHead {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .contactPage .contactFormHead {
+    padding-top: 16px;
+    padding-bottom: 14px;
+  }
+
+  .contactPage .formGrid {
+    padding-top: 16px;
+    padding-bottom: 18px;
   }
 
   .contactPage .formRow,

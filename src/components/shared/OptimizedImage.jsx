@@ -1,4 +1,5 @@
 import { forwardRef, useMemo } from "react";
+import { presentImage } from "../../lib/media.js";
 import {
   buildSanityResponsiveSources,
   getSanityImageDimensions,
@@ -90,7 +91,9 @@ const OptimizedImage = forwardRef(function OptimizedImage(
     );
   }
 
-  const fallbackSrc = typeof source === "string" ? source : typeof src === "string" ? src : source?.src || "";
+  const fallbackSrc = presentImage(
+    typeof source === "string" ? source : typeof src === "string" ? src : source?.src || ""
+  );
 
   return <img {...imageProps} src={fallbackSrc} />;
 });

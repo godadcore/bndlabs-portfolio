@@ -1,0 +1,47 @@
+/* ============================================================
+   BNDLABS / GEOMETRIC TOKENS
+   Pairing decision: cool lilac-tinted paper (#F9F8FD) + deep ink (#110E21)
+   + violet-deep (#6D28D9) as the structural accent. #7C3AED is reserved for
+   hot states only (focus, hover fills). Cool paper + dark violet reads
+   energetic but masculine; warm paper would soften it.
+   RULE: radius is 0 everywhere. Enforced in global.css.
+   ============================================================ */
+:root {
+  /* color — defaults; theme bridge overrides per data-theme */
+  --paper: #F9F8FD;
+  --paper-2: #EFEBFA;
+  --lilac: #DDD3F7;
+  --ink: #110E21;
+  --ink-2: #2A2540;
+  --mute: #6B6680;
+  --violet: #6D28D9;
+  --violet-hot: #7C3AED;
+  --violet-deep: #4C1D95;
+  --geo-lime: #B8F255;
+  --geo-cyan: #5EEAD4;
+  --geo-coral: #FF7A59;
+  --geo-amber: #F5C542;
+  --geo-sky: #7DB7FF;
+
+  /* lines + shadows */
+  --line: 1px;
+  --line-bold: 2px;
+  --rule: 1px solid var(--ink);
+  --rule-soft: 1px solid rgba(17, 14, 33, 0.18);
+  --shadow-hard: 4px 4px 0 var(--violet);
+  --shadow-hard-lg: 8px 8px 0 var(--violet);
+
+  /* type */
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --fs-hero: clamp(3rem, 7.2vw, 7rem);
+  --fs-h2: clamp(2.2rem, 4.6vw, 4.25rem);
+  --fs-h3: 1.5rem;
+  --fs-body: 1.0625rem;
+  --fs-meta: 0.78rem;
+
+  /* layout */
+  --gutter: 40px;
+  --maxw: 1320px;
+  --ease: cubic-bezier(0.7, 0, 0.2, 1);
+}

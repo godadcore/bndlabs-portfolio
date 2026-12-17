@@ -78,12 +78,10 @@ async function fetchProjectsPayload() {
 async function fetchProjectsFromSanity() {
   const payload = await fetchProjectsPayload();
   const rawProjects = Array.isArray(payload?.projects) ? payload.projects : [];
-  const normalizedProjects = Array.isArray(rawProjects)
-    ? rawProjects
-        .filter(Boolean)
-        .map((project) => normalizeProject(project))
-        .filter(isDisplayableProject)
+  const normalizedAll = Array.isArray(rawProjects)
+    ? rawProjects.filter(Boolean).map((project) => normalizeProject(project))
     : [];
+  const normalizedProjects = normalizedAll.filter(isDisplayableProject);
 
   if (!normalizedProjects.length) {
     console.warn("SANITY_PROJECTS_EMPTY", {

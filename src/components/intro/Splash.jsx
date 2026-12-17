@@ -1,52 +1,32 @@
-import { useEffect, useRef, useState } from "react";
-import { SPLASH_COPY } from "../../content/profile";
-import Frame from "../paper/Frame";
-import Wordmark from "../brand/Wordmark";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { isListedProject } from "../../content/departments";
+import { projectImage } from "../../lib/media";
+import { loadAllProjects } from "../../lib/projectData";
 
-const SEEN_KEY = "bndlabs-intro-seen";
-const RUN_MS = 10000;
-const HOLD_MS = 400;
-const EXIT_MS = 400;
-const REDUCED_MS = 1500;
+const RUN_MS = 8200;
+const HOLD_MS = 600;
+const EXIT_MS = 560;
+const REDUCED_MS = 1000;
+const CARD_COUNT = 14;
+const YEAR = new Date().getFullYear();
 
-const LINES = [
-  "I design digital products,",
-  "I build the software,",
-  "and I work with AI.",
-];
+let dismissedInDocument = false;
 
-function alreadySeen() {
-  try {
-    return sessionStorage.getItem(SEEN_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function remember() {
-  try {
-    sessionStorage.setItem(SEEN_KEY, "1");
-  } catch {
-    /* session storage can be unavailable */
-  }
-}
-
-function greetingFor(date = new Date()) {
-  const hour = date.getHours();
-  if (hour >= 5 && hour < 12) return "Good morning";
-  if (hour >= 12 && hour < 17) return "Good afternoon";
-  return "Good evening";
+function plainTitle(project) {
+  return String(project?.title || "").replace(/\s+/g, " ").trim();
 }
 
 export default function Splash() {
-  const [visible, setVisible] = useState(() => !alreadySeen());
+  const [visible, setVisible] = useState(() => !dismissedInDocument);
   const [leaving, setLeaving] = useState(false);
+  const [formed, setFormed] = useState(false);
+  const [named, setNamed] = useState(false);
   const [percent, setPercent] = useState(0);
   const [reduced, setReduced] = useState(false);
   const [runId, setRunId] = useState(0);
-  const [greeting] = useState(() => greetingFor());
-  const skipRef = useRef(null);
+  const [cards, setCards] = useState([]);
   const closing = useRef(false);
+  const cardsRef = useRef([]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -57,14 +37,41 @@ export default function Splash() {
   }, []);
 
   useEffect(() => {
+    let active = true;
+    loadAllProjects()
+      .then((items) => {
+        if (!active) return;
+        const listed = (Array.isArray(items) ? items : []).filter(
+          (project) => isListedProject(project) && !project.sample
+        );
+        const next = listed
+          .map((project) => ({
+            src: projectImage(project),
+            title: plainTitle(project),
+          }))
+          .filter((item) => item.src)
+          .slice(0, CARD_COUNT);
+        cardsRef.current = next;
+        setCards(next);
+      })
+      .catch(() => {
+        if (active) {
+          cardsRef.current = [];
+          setCards([]);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [runId]);
+
+  useEffect(() => {
     const replay = () => {
-      try {
-        sessionStorage.removeItem(SEEN_KEY);
-      } catch {
-        /* ignore */
-      }
+      dismissedInDocument = false;
       closing.current = false;
       setLeaving(false);
+      setFormed(false);
+      setNamed(false);
       setPercent(0);
       setVisible(true);
       setRunId((value) => value + 1);
@@ -73,24 +80,19 @@ export default function Splash() {
     return () => window.removeEventListener("bndlabs:replay-intro", replay);
   }, []);
 
+  const unlockScroll = () => {
+    document.documentElement.classList.remove("is-loading");
+    document.body.style.overflow = "";
+  };
+
   useEffect(() => {
-    if (!visible) return undefined;
-    const previous = document.activeElement;
-    const bodyOverflow = document.body.style.overflow;
-    const rootOverflow = document.documentElement.style.overflow;
+    if (!visible) {
+      unlockScroll();
+      return undefined;
+    }
+    document.documentElement.classList.add("is-loading");
     document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
-    const frame = window.requestAnimationFrame(() => {
-      skipRef.current?.focus({ preventScroll: true });
-    });
-    return () => {
-      window.cancelAnimationFrame(frame);
-      document.body.style.overflow = bodyOverflow;
-      document.documentElement.style.overflow = rootOverflow;
-      if (previous instanceof HTMLElement && document.contains(previous)) {
-        previous.focus({ preventScroll: true });
-      }
-    };
+    return () => unlockScroll();
   }, [visible, runId]);
 
   useEffect(() => {
@@ -103,13 +105,24 @@ export default function Splash() {
     const close = () => {
       if (closing.current) return;
       closing.current = true;
-      remember();
+      dismissedInDocument = true;
       setLeaving(true);
-      exit = window.setTimeout(() => setVisible(false), EXIT_MS);
+      try {
+        window.__bndSpotifyKick?.();
+      } catch {
+        /* spotify may not be mounted yet */
+      }
+      window.dispatchEvent(new Event("bndlabs:intro-done"));
+      exit = window.setTimeout(() => {
+        unlockScroll();
+        setVisible(false);
+      }, EXIT_MS);
     };
     const tick = (now) => {
-      const next = Math.min(100, Math.round(((now - started) / runFor) * 100));
+      const next = Math.max(0, Math.min(100, Math.round(((now - started) / runFor) * 100)));
       setPercent(next);
+      if (next >= 16) setFormed(true);
+      if (next >= 72) setNamed(true);
       if (next < 100) {
         raf = window.requestAnimationFrame(tick);
         return;
@@ -128,9 +141,18 @@ export default function Splash() {
   const finish = () => {
     if (closing.current) return;
     closing.current = true;
-    remember();
+    dismissedInDocument = true;
     setLeaving(true);
-    window.setTimeout(() => setVisible(false), EXIT_MS);
+    try {
+      window.__bndSpotifyKick?.();
+    } catch {
+      /* spotify may not be mounted yet */
+    }
+    window.dispatchEvent(new Event("bndlabs:intro-done"));
+    window.setTimeout(() => {
+      unlockScroll();
+      setVisible(false);
+    }, EXIT_MS);
   };
 
   useEffect(() => {
@@ -142,55 +164,82 @@ export default function Splash() {
     return () => window.removeEventListener("keydown", onKey);
   }, [visible, runId]);
 
+  const ring = useMemo(() => {
+    const count = Math.max(cards.length, 10);
+    const source = cards.length
+      ? cards
+      : Array.from({ length: count }, () => ({ src: "", title: "" }));
+    return Array.from({ length: count }, (_, index) => {
+      const item = source[index % source.length];
+      return {
+        key: `${item.src || "blank"}-${index}`,
+        src: item.src,
+        title: item.title,
+        angle: (index / count) * 360,
+        delay: index * 40,
+      };
+    });
+  }, [cards]);
+
   if (!visible) return null;
 
   return (
     <section
       key={runId}
-      className={`splash${leaving ? " is-leaving" : ""}${reduced ? " is-reduced" : ""}`}
+      className={`splash ringSplash is-fullbleed${leaving ? " is-leaving" : ""}${formed ? " is-formed" : ""}${named ? " is-named" : ""}${reduced ? " is-reduced" : ""}`}
       role="dialog"
       aria-label="Introduction"
       aria-modal="true"
+      onClick={finish}
     >
-      <span className="splashFrame" aria-hidden="true" />
-      <div className="shell splashInner">
-        <div className="splashTop">
-          <Wordmark />
-          <button ref={skipRef} type="button" className="liquid" onClick={finish}>
-            Skip
-          </button>
-        </div>
-        <div className="splashStage">
-          <div className="splashCopy">
-            <p className="splashGreet">{greeting}</p>
-            <p className="splashName">Bodunde Emmanuel Olatunde</p>
-            <h1>
-              {LINES.map((line) => (
-                <span key={line}>{line}</span>
+      <div className="ringStage" aria-hidden="true">
+        <div className="ringViewport is-web">
+          <p className="ringYear">{YEAR}</p>
+          <p className="ringMeta">
+            {cards.length || "—"} {cards.length === 1 ? "project" : "projects"}
+          </p>
+
+          <div className="ringScene">
+            <div className="ringSpin">
+              {ring.map((card) => (
+                <article
+                  key={card.key}
+                  className={`ringCard${card.src ? "" : " is-blank"}`}
+                  style={{
+                    "--a": `${card.angle}deg`,
+                    "--delay": `${card.delay}ms`,
+                  }}
+                >
+                  <div className="ringCardFace">
+                    {card.src ? <img src={card.src} alt="" /> : <span />}
+                    {card.title ? <strong>{card.title}</strong> : null}
+                  </div>
+                </article>
               ))}
-            </h1>
-            <p className="splashWelcome">Welcome to Bndlabs.</p>
-          </div>
-          <div className="splashPortrait">
-            <Frame src={SPLASH_COPY.image} alt="" variant="cover" />
-          </div>
-        </div>
-        <div className="splashProgress">
-          <p className="splashCount">{percent}%</p>
-          <div className="splashMeterBlock">
-            <div
-              className="splashMeter"
-              role="progressbar"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={percent}
-              aria-label="Loading"
-            >
-              <span style={{ width: `${percent}%` }} />
             </div>
-            <p className="splashCaption">Loading</p>
           </div>
         </div>
+      </div>
+
+      <div className="ringHud">
+        {!named ? (
+          <p className="spCount" aria-live="polite">
+            {percent}
+            <span>%</span>
+          </p>
+        ) : (
+          <div className="spName">
+            <p>I design the product, then I build the software.</p>
+            <p className="spSub">Product designer · Software engineer</p>
+          </div>
+        )}
+        <button type="button" className="spSkip" onClick={finish}>
+          Tap anywhere to skip
+        </button>
+      </div>
+
+      <div className="srOnly" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+        Loading {percent}%
       </div>
     </section>
   );
