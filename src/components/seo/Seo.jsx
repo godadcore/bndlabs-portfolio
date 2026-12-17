@@ -8,6 +8,7 @@ import {
   DEFAULT_OG_IMAGE_WIDTH,
   DEFAULT_ROBOTS,
   PERSON_NAME,
+  PERSON_X_HANDLE,
   SITE_NAME,
   imageMimeType,
   absoluteUrl,
@@ -151,12 +152,16 @@ export default function Seo({
     upsertMeta('meta[property="og:locale"]', { property: "og:locale", content: "en_US" });
 
     upsertMeta('meta[name="twitter:card"]', { name: "twitter:card", content: "summary_large_image" });
+    upsertMeta('meta[name="twitter:site"]', { name: "twitter:site", content: PERSON_X_HANDLE });
+    upsertMeta('meta[name="twitter:creator"]', { name: "twitter:creator", content: PERSON_X_HANDLE });
     upsertMeta('meta[name="twitter:title"]', { name: "twitter:title", content: metaTitle });
     upsertMeta('meta[name="twitter:description"]', { name: "twitter:description", content: metaDescription });
     upsertMeta('meta[name="twitter:url"]', { name: "twitter:url", content: canonicalUrl });
     upsertMeta('meta[name="twitter:image"]', { name: "twitter:image", content: ogImage });
     upsertMeta('meta[name="twitter:image:src"]', { name: "twitter:image:src", content: ogImage });
     upsertMeta('meta[name="twitter:image:alt"]', { name: "twitter:image:alt", content: metaImageAlt });
+    upsertMeta('meta[name="geo.region"]', { name: "geo.region", content: "NG-LA" });
+    upsertMeta('meta[name="geo.placename"]', { name: "geo.placename", content: "Ikorodu, Lagos" });
 
     upsertLink('link[rel="canonical"]', { rel: "canonical", href: canonicalUrl });
     upsertJsonLd("seo-person-schema", schemaValue);

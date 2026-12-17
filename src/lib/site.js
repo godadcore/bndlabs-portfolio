@@ -32,23 +32,25 @@ function rewriteOwnedHost(value) {
 }
 export const SITE_NAME = "Bndlabs";
 export const PERSON_NAME = "Bodunde Emmanuel";
+export const PERSON_ALTERNATE_NAME = "Bodunde Emmanuel Olatunde";
 export const PERSON_TITLE = "Product Designer & Full-Stack Software Engineer";
+export const PERSON_X_HANDLE = "@royfromnigeria";
 
 export const PAGE_COPY = {
   home: {
-    title: `Bodunde Emmanuel | ${PERSON_TITLE} | ${SITE_NAME}`,
+    title: `Bodunde Emmanuel | ${PERSON_TITLE} | Lagos, Nigeria | ${SITE_NAME}`,
     description:
-      "Portfolio of Bodunde Emmanuel, a product designer and full-stack software engineer at Bndlabs in Lagos, Nigeria. Product design, UI/UX, software, and AI for clients in Nigeria and internationally.",
+      "Bodunde Emmanuel is a product designer, UI/UX designer, and full-stack software engineer based in Ikorodu, Lagos, Nigeria. Founder of Bndlabs — shipping product design, software, and AI for clients across Nigeria and worldwide.",
   },
   about: {
     title: `About Bodunde Emmanuel | ${PERSON_TITLE} | ${SITE_NAME}`,
     description:
-      "Bodunde Emmanuel leads Bndlabs from Lagos, Nigeria, designing products and building full-stack software, with UI/UX and AI work for Nigerian and international clients.",
+      "Meet Bodunde Emmanuel (Olatunde) — product designer and software engineer leading Bndlabs from Ikorodu, Lagos, Nigeria. UI/UX, full-stack software, and AI for Nigerian and international clients.",
   },
   work: {
     title: `Selected Work | Product Design, Software and Branding | ${SITE_NAME}`,
     description:
-      "Project work by Bodunde Emmanuel of Bndlabs across product design, software engineering, and branding.",
+      "Selected product design, UI/UX, and software engineering work by Bodunde Emmanuel of Bndlabs in Lagos, Nigeria.",
   },
   notes: {
     title: `Notes | Design, Software and AI | ${SITE_NAME}`,
@@ -58,7 +60,7 @@ export const PAGE_COPY = {
   contact: {
     title: `Contact ${SITE_NAME} | Product Design and Software Engineering`,
     description:
-      "Got something worth building? Reach Bodunde Emmanuel at Bndlabs for product design, UI/UX, full-stack software, and AI projects.",
+      "Hire Bodunde Emmanuel at Bndlabs for product design, UI/UX, full-stack software, and AI projects — based in Lagos, Nigeria, working worldwide.",
   },
 };
 
@@ -77,16 +79,17 @@ export function imageMimeType(url) {
   if (path.endsWith(".avif")) return "image/avif";
   return "";
 }
-export const LOCATION_LABEL = "Lagos, Nigeria";
+export const LOCATION_LABEL = "Ikorodu, Lagos, Nigeria";
 export const DEFAULT_ROBOTS = "index, follow, max-image-preview:large";
 export const DEFAULT_OG_IMAGE_PATH = "/og-image.png";
-export const DEFAULT_OG_IMAGE_ALT = `${SITE_NAME} portfolio preview for ${PERSON_NAME}`;
+export const DEFAULT_OG_IMAGE_ALT = `${PERSON_NAME} — ${PERSON_TITLE} at ${SITE_NAME}, Lagos Nigeria`;
 export const DEFAULT_OG_IMAGE_TYPE = "image/png";
 export const DEFAULT_OG_IMAGE_WIDTH = 1200;
 export const DEFAULT_OG_IMAGE_HEIGHT = 630;
 
 export const NIGERIA_PRIORITY_CITIES = [
   "Lagos",
+  "Ikorodu",
   "Abuja",
   "Ibadan",
   "Port Harcourt",
@@ -100,6 +103,8 @@ export const NIGERIA_PRIORITY_CITIES = [
 ];
 
 export const NIGERIA_LOCATION_KEYWORDS = [
+  "UI UX designer in Lagos",
+  "UI UX designer in Ikorodu",
   "UI UX designer in Abuja",
   "UI UX designer in Ibadan",
   "UI UX designer in Port Harcourt",
@@ -110,7 +115,16 @@ export const NIGERIA_LOCATION_KEYWORDS = [
   "UI UX designer in Ilorin",
   "UI UX designer in Akure",
   "UI UX designer in Ekiti",
+  "product designer in Lagos",
+  "product designer in Ikorodu",
   "product designer in Abuja",
+  "software engineer in Lagos",
+  "software engineer in Ikorodu",
+  "software engineer in Nigeria",
+  "best UI UX designer in Lagos",
+  "best product designer in Lagos",
+  "best software engineer in Lagos",
+  "frontend developer in Lagos",
   "frontend developer in Abuja",
   "website designer in Lagos",
   "website designer in Abuja",
@@ -119,30 +133,42 @@ export const NIGERIA_LOCATION_KEYWORDS = [
   "freelance UI UX designer in Lagos",
   "freelance UI UX designer in Abuja",
   "Bodunde Emmanuel UI UX designer",
+  "Bodunde Emmanuel software engineer",
+  "Bodunde Emmanuel product designer",
+  "Bodunde Emmanuel Olatunde",
+  "royfromnigeria",
   "Bndlabs UI UX designer",
 ];
 
 export const BASE_KEYWORDS = [
   "UI UX designer",
   "product designer",
+  "software engineer",
+  "full-stack software engineer",
   "frontend developer",
   "website designer",
   "app designer",
   "freelance UI UX designer",
   "digital product designer",
   "UI UX designer in Lagos",
+  "UI UX designer in Ikorodu",
   "UI UX designer in Nigeria",
   "product designer in Lagos",
   "product designer in Nigeria",
+  "software engineer in Lagos",
+  "software engineer in Nigeria",
   "frontend developer in Lagos",
   "frontend developer in Nigeria",
   "website designer in Nigeria",
   "app designer in Nigeria",
   "freelance UI UX designer in Nigeria",
   "Lagos designer",
+  "Ikorodu designer",
   "Nigeria designer",
   "Bodunde Emmanuel",
+  "Bodunde Emmanuel Olatunde",
   "bndlabs",
+  "royfromnigeria",
   ...NIGERIA_LOCATION_KEYWORDS,
 ];
 
@@ -349,9 +375,10 @@ export function buildPersonSchema(siteData = fallbackSiteSettings) {
         "@type": "Person",
         "@id": `${SITE_URL}/#bodunde-emmanuel`,
         name: PERSON_NAME,
+        alternateName: [PERSON_ALTERNATE_NAME, "royfromnigeria", SITE_NAME],
         jobTitle: PERSON_TITLE,
         description:
-          "Bodunde Emmanuel is a product designer and full-stack software engineer in Lagos, Nigeria, creating digital products, interfaces, and websites for clients in Nigeria and internationally.",
+          "Bodunde Emmanuel is a product designer, UI/UX designer, and full-stack software engineer based in Ikorodu, Lagos, Nigeria. He leads Bndlabs and creates digital products, interfaces, and software for clients in Nigeria and internationally.",
         url: SITE_URL,
         email: contactEmail,
         image: absoluteUrl(DEFAULT_OG_IMAGE_PATH),
@@ -360,12 +387,19 @@ export function buildPersonSchema(siteData = fallbackSiteSettings) {
           name: "Nigeria",
         },
         homeLocation: {
-          "@type": "City",
-          name: "Lagos",
+          "@type": "Place",
+          name: "Ikorodu, Lagos",
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: "Ikorodu",
+            addressRegion: "Lagos",
+            addressCountry: "Nigeria",
+          },
         },
         address: {
           "@type": "PostalAddress",
-          addressLocality: "Lagos",
+          addressLocality: "Ikorodu",
+          addressRegion: "Lagos",
           addressCountry: "Nigeria",
         },
         worksFor: {
@@ -374,11 +408,14 @@ export function buildPersonSchema(siteData = fallbackSiteSettings) {
         knowsAbout: [
           "UI/UX Design",
           "Product Design",
+          "Software Engineering",
+          "Full-Stack Development",
           "Frontend Development",
           "Website Design",
           "App Design",
           "Design Systems",
           "Brand Identity",
+          "Artificial Intelligence",
         ],
         knowsLanguage: ["en"],
         areaServed,
@@ -402,10 +439,11 @@ export function buildPersonSchema(siteData = fallbackSiteSettings) {
         image: absoluteUrl(DEFAULT_OG_IMAGE_PATH),
         email: contactEmail,
         description:
-          "Bndlabs is the portfolio and independent practice of Bodunde Emmanuel, offering product design, UI/UX, full-stack software, and frontend development from Lagos for clients in Nigeria and internationally.",
+          "Bndlabs is the portfolio and independent practice of Bodunde Emmanuel, offering product design, UI/UX, full-stack software, and frontend development from Ikorodu, Lagos for clients in Nigeria and internationally.",
         address: {
           "@type": "PostalAddress",
-          addressLocality: "Lagos",
+          addressLocality: "Ikorodu",
+          addressRegion: "Lagos",
           addressCountry: "Nigeria",
         },
         priceRange: "$$",

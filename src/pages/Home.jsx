@@ -19,7 +19,7 @@ import ToolsGeo from "../components/geo/ToolsGeo";
 import { HOME_WORKED_WITH } from "../content/homeWorkedWith";
 import { bookCallHref } from "../lib/bookCall";
 import { loadAllProjects } from "../lib/projectData";
-import { PAGE_COPY } from "../lib/site";
+import { BASE_KEYWORDS, PAGE_COPY } from "../lib/site";
 import "./home/home-layout.css";
 
 export default function Home() {
@@ -42,6 +42,7 @@ export default function Home() {
       <Seo
         title={PAGE_COPY.home.title}
         description={PAGE_COPY.home.description}
+        keywords={BASE_KEYWORDS}
         canonicalPath="/"
       />
 
