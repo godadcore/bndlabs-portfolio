@@ -17,7 +17,7 @@ import { BlockRise } from "../components/geo/Reveal";
 import SignCloseGeo from "../components/geo/SignCloseGeo";
 import ToolsGeo from "../components/geo/ToolsGeo";
 import { HOME_WORKED_WITH } from "../content/homeWorkedWith";
-import { bookCallHref } from "../lib/bookCall";
+import BookCallLink from "../components/calendly/BookCallLink";
 import { loadAllProjects } from "../lib/projectData";
 import { BASE_KEYWORDS, PAGE_COPY } from "../lib/site";
 import "./home/home-layout.css";
@@ -68,7 +68,7 @@ export default function Home() {
           </p>
           <div className="actions">
             <a className="liquid is-line" href="#work" data-cursor="hover">See my work</a>
-            <a className="liquid is-solid" href={bookCallHref()} target="_blank" rel="noreferrer" data-cursor="hover">Book a call</a>
+            <BookCallLink className="liquid is-solid">Book a call</BookCallLink>
           </div>
         </div>
         <HeroFeeds projects={projects} />

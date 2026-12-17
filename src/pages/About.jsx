@@ -9,7 +9,7 @@ import { ABOUT_FACTS, ABOUT_LOVES, ABOUT_OFF_CANVAS } from "../content/aboutLove
 import { PROFILE } from "../content/profile";
 import { RESUME_HREF } from "../content/homeStrengths";
 import { displayImage } from "../lib/media";
-import { bookCallHref } from "../lib/bookCall";
+import BookCallLink from "../components/calendly/BookCallLink";
 import { CONTACT_EMAIL, PAGE_COPY, SOCIAL_LINKS } from "../lib/site";
 import { useSiteSettings } from "../providers/siteSettingsContext";
 import "../styles/about-page.css";
@@ -115,9 +115,7 @@ export default function About() {
                   X
                 </a>
               ) : null}
-              <a className="liquid is-line" href={bookCallHref()} target="_blank" rel="noreferrer" data-cursor="hover">
-                Book a call
-              </a>
+              <BookCallLink className="liquid is-line">Book a call</BookCallLink>
             </div>
           </div>
 
@@ -234,9 +232,7 @@ export default function About() {
         <section className="aboutClose" aria-label="Next step">
           <p>Got something worth building? Let’s talk.</p>
           <div className="aboutActions">
-            <a className="liquid is-solid" href={bookCallHref()} target="_blank" rel="noreferrer" data-cursor="hover">
-              Book a call
-            </a>
+            <BookCallLink className="liquid is-solid">Book a call</BookCallLink>
             <a className="liquid is-line" href={`mailto:${CONTACT_EMAIL}`} data-cursor="hover">
               Email me
             </a>

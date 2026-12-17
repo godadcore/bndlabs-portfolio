@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "motion/react";
-import { bookCallHref } from "../../lib/bookCall";
+import BookCallLink from "../calendly/BookCallLink";
 import { SOCIAL_LINKS } from "../../lib/site";
 
 export default function SignatureClose() {
@@ -100,7 +100,7 @@ export default function SignatureClose() {
           <div className="signLinks">
             {SOCIAL_LINKS.x ? <a href={SOCIAL_LINKS.x} target="_blank" rel="noreferrer">X</a> : null}
             {SOCIAL_LINKS.linkedin ? <a href={SOCIAL_LINKS.linkedin} target="_blank" rel="noreferrer">LinkedIn</a> : null}
-            <a href={bookCallHref()} target="_blank" rel="noreferrer">Book a call</a>
+            <BookCallLink>Book a call</BookCallLink>
           </div>
         </div>
       </div>

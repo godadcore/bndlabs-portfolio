@@ -12,7 +12,7 @@ import {
   sortPlayground,
   withPlaygroundBreaks,
 } from "../../content/homePlayground";
-import { bookCallHref } from "../../lib/bookCall";
+import BookCallLink from "../calendly/BookCallLink";
 import { projectImage } from "../../lib/media";
 import SectionDivider from "./SectionDivider";
 import { listedProjects, plain } from "./picks";
@@ -181,7 +181,7 @@ export default function Playground({ projects }) {
             <h2 id="play-title">A visual playground</h2>
             <p className="secLead">Experiments, screens, and brand frames. Open any shot. Like once, tap again to unlike.</p>
           </div>
-          <a className="liquid is-line" href={bookCallHref()} target="_blank" rel="noreferrer">Start a project</a>
+          <BookCallLink className="liquid is-line">Start a project</BookCallLink>
         </div>
         <div className={`playGrid is-${filter}`}>
           <AnimatePresence initial={false}>

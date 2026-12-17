@@ -246,6 +246,7 @@ export function buildSiteSettings(value = {}) {
   return {
     contactEmail: officialContactEmail(input?.email || defaults?.email),
     whatsappNumber: String(input?.whatsapp_number || defaults?.whatsapp_number || "").trim(),
+    calendly: sanitizeExternalUrl(input?.calendly || defaults?.calendly),
     socialLinks: {
       linkedin: sanitizeExternalUrl(input?.linkedin || defaults?.linkedin),
       x: sanitizeExternalUrl(input?.x || defaults?.x),
@@ -253,6 +254,7 @@ export function buildSiteSettings(value = {}) {
       instagram: sanitizeExternalUrl(input?.instagram || defaults?.instagram),
       tiktok: sanitizeExternalUrl(input?.tiktok || defaults?.tiktok),
       whatsapp: normalizeWhatsAppLink(input?.whatsapp_number || defaults?.whatsapp_number),
+      calendly: sanitizeExternalUrl(input?.calendly || defaults?.calendly),
     },
     splashMessage: textSetting(input, "splashMessage"),
     splashImage: assetUrl(input?.splashImage),

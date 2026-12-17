@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "motion/react";
-import { bookCallHref } from "../../lib/bookCall";
+import BookCallLink from "../calendly/BookCallLink";
 import { CONTACT_EMAIL, PERSON_NAME, SOCIAL_LINKS } from "../../lib/site";
 import SectionDivider from "./SectionDivider";
 
@@ -84,9 +84,7 @@ export default function ContactBadge() {
             Full-time, contract or freelance. I show up with ideas, the right questions, and the craft to ship them.
           </p>
           <div className="ctaLinks">
-            <a className="liquid is-solid" href={bookCallHref()} target="_blank" rel="noreferrer" data-cursor="hover">
-              Book a call
-            </a>
+            <BookCallLink className="liquid is-solid">Book a call</BookCallLink>
             <a className="liquid is-line" href={`mailto:${EMAIL}`} data-cursor="hover">
               Email me
             </a>

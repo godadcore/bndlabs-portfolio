@@ -31,6 +31,12 @@ export const siteSettingsType = defineType({
       type: 'string',
     }),
     defineField({
+      name: 'calendly',
+      title: 'Calendly',
+      type: 'url',
+      description: 'Scheduling link for Book a call (e.g. https://calendly.com/you/30min)',
+    }),
+    defineField({
       name: 'linkedin',
       title: 'LinkedIn',
       type: 'string',

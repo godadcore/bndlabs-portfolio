@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { HOME_SERVICES } from "../../content/homeServices";
-import { bookCallHref } from "../../lib/bookCall";
+import BookCallLink from "../calendly/BookCallLink";
 import SectionDivider from "./SectionDivider";
 
 /** Cursor-following service preview (Mercy peek) — desktop fine-pointer only. */
@@ -73,7 +73,7 @@ export default function ServicesAccord() {
             improve existing products and solve complex design challenges.
           </p>
         </div>
-        <a className="liquid is-solid" href={bookCallHref()} target="_blank" rel="noreferrer">Book a call</a>
+        <BookCallLink className="liquid is-solid">Book a call</BookCallLink>
       </div>
 
       <div className="servicesSplit">

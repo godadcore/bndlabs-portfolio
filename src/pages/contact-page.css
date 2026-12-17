@@ -137,21 +137,34 @@
 
 .contactPage .formGrid input,
 .contactPage .formGrid textarea {
-  border: 1.5px solid color-mix(in srgb, var(--accent) 42%, var(--border));
+  border: none;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--text) 28%, var(--border));
   border-radius: 0;
-  background: var(--bg);
+  background: transparent;
   color: var(--text);
   min-height: 48px;
-  padding: 14px 16px;
+  padding: 12px 4px 14px;
   font: 500 15px/1.4 "Plus Jakarta Sans", sans-serif;
   letter-spacing: 0;
   text-transform: none;
-  transition: border-color 160ms ease, background-color 160ms ease;
+  outline: none;
+  box-shadow: none;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
 }
 
 .contactPage .formGrid textarea {
   min-height: 180px;
   resize: vertical;
+  border: 1.5px solid color-mix(in srgb, var(--text) 22%, var(--border));
+  border-bottom-width: 1.5px;
+  padding: 14px 16px;
+  background: var(--bg);
+}
+
+.contactPage .formGrid input::selection,
+.contactPage .formGrid textarea::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+  color: var(--text);
 }
 
 .contactPage .formGrid input:hover,
@@ -160,7 +173,16 @@
 }
 
 .contactPage .formGrid input:focus,
-.contactPage .formGrid textarea:focus {
+.contactPage .formGrid input:focus-visible {
+  outline: none;
+  border-bottom-color: var(--accent);
+  border-bottom-width: 2px;
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  box-shadow: 0 2px 0 0 var(--accent);
+}
+
+.contactPage .formGrid textarea:focus,
+.contactPage .formGrid textarea:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-color: var(--accent);
@@ -298,5 +320,75 @@
 
   .contactPage .contactSubmit {
     width: 100%;
+  }
+}
+
+/* Calendly inline scheduler — outlined section, underline head, side padding */
+.calendlyEmbed {
+  display: grid;
+  gap: 0;
+  margin: 0 0 28px;
+  border: 1.5px solid var(--text);
+  background: var(--surface, var(--bg));
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.calendlyEmbedHead {
+  display: grid;
+  gap: 8px;
+  padding: 20px 24px 16px;
+  border-bottom: 1.5px solid var(--text);
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface, var(--bg)));
+}
+
+.calendlyEmbedHead .meta {
+  margin: 0;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font: 600 11px/1 "IBM Plex Mono", monospace;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+}
+
+.calendlyEmbedHead strong {
+  font: 800 clamp(22px, 3vw, 30px)/1.1 "Space Grotesk", sans-serif;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.calendlyEmbedHead p {
+  margin: 0;
+  max-width: 36rem;
+  color: var(--text-muted, #6b6680);
+  font: 400 15px/1.45 "Plus Jakarta Sans", sans-serif;
+}
+
+.calendlyEmbedFrame {
+  width: 100%;
+  min-height: 700px;
+  padding: 16px 24px 24px;
+  border: none;
+  background: #fff;
+  overflow: hidden;
+}
+
+.calendlyEmbedFrame:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+@media (max-width: 767px) {
+  .calendlyEmbedHead,
+  .calendlyEmbedFrame {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .calendlyEmbedFrame {
+    padding-top: 12px;
+    padding-bottom: 16px;
+    min-height: 620px;
   }
 }

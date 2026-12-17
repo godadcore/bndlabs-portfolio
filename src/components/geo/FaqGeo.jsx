@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { bookCallHref } from "../../lib/bookCall";
+import BookCallLink from "../calendly/BookCallLink";
 import { CONTACT_EMAIL } from "../../lib/site";
 import { HOME_FAQ } from "../../content/homeFaq";
 
@@ -54,7 +54,7 @@ export default function FaqGeo({ items = HOME_FAQ }) {
         <p>Can&apos;t find what you&apos;re looking for?</p>
         <div className="faqSendActs">
           <a className="liquid is-solid" href={`mailto:${CONTACT_EMAIL}`} data-cursor="hover">Send me a message</a>
-          <a className="liquid is-line" href={bookCallHref()} target="_blank" rel="noreferrer" data-cursor="hover">Book a call</a>
+          <BookCallLink className="liquid is-line">Book a call</BookCallLink>
         </div>
       </div>
     </div>

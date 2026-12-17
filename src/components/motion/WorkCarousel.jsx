@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useReducedMotion } from "motion/react";
 import OptimizedImage from "../shared/OptimizedImage";
-import { bookCallHref } from "../../lib/bookCall";
+import BookCallLink from "../calendly/BookCallLink";
 import { projectImage } from "../../lib/media";
 import { loadReactions, saveComments, saveLikes } from "../../lib/reactions";
 import { SITE_URL } from "../../lib/site";
@@ -73,7 +73,7 @@ export default function WorkCarousel({ projects }) {
         <span className="casePill">Case study</span>
         <div className="selectedRow">
           <h2 id="selected-title">Selected work</h2>
-          <a className="liquid is-line talkDesk" href={bookCallHref()} target="_blank" rel="noreferrer">Let’s talk</a>
+          <BookCallLink className="liquid is-line talkDesk">Let’s talk</BookCallLink>
         </div>
       </div>
       <div className="workCarousel">

@@ -7,7 +7,7 @@ import CommentSheet from "../../components/motion/CommentSheet";
 import ShareSheet from "../../components/motion/ShareSheet";
 import Seo from "../../components/seo/Seo";
 import { getDepartment, projectDiscipline } from "../../content/departments";
-import { bookCallHref } from "../../lib/bookCall";
+import BookCallLink from "../../components/calendly/BookCallLink";
 import { displayImage, presentImage, projectImage } from "../../lib/media";
 import { fetchLikeCount, getLikeState, toggleLike } from "../../lib/reactions";
 import {
@@ -588,9 +588,7 @@ export default function ProjectStory({ slug }) {
         <div className="csTalk">
           <p>Building something similar? Let’s talk.</p>
           <div className="csTalkActs">
-            <a className="liquid is-solid" href={bookCallHref()} target="_blank" rel="noreferrer" data-cursor="hover">
-              Book a call
-            </a>
+            <BookCallLink className="liquid is-solid">Book a call</BookCallLink>
             <a className="liquid is-line" href={`mailto:${CONTACT_EMAIL}`} data-cursor="hover">
               Email me
             </a>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import BookCallLink from "../calendly/BookCallLink";
 import { bookCallHref } from "../../lib/bookCall";
 import { CONTACT_EMAIL } from "../../lib/site";
 import { BlockRise } from "./Reveal";
@@ -211,9 +212,9 @@ export default function SignCloseGeo({
         viewport={{ once: true }}
         transition={{ delay: 0.15, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       >
-        <a className="btn btn--solid" href={bookHref} target="_blank" rel="noreferrer" data-cursor="hover">
+        <BookCallLink className="btn btn--solid">
           Book a call <i />
-        </a>
+        </BookCallLink>
         <a className="btn" href={emailHref} data-cursor="hover">
           Email me <i />
         </a>

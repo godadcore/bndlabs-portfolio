@@ -14,7 +14,9 @@ import Frame from "../components/paper/Frame";
 import SectionDivider from "../components/motion/SectionDivider";
 import Seo from "../components/seo/Seo";
 import SocialLink from "../components/social/SocialLink";
-import { bookCallHref } from "../lib/bookCall";
+import BookCallLink from "../components/calendly/BookCallLink";
+import CalendlyEmbed from "../components/calendly/CalendlyEmbed";
+import { hasCalendly } from "../lib/bookCall";
 import { makeContactPayload, submitContactForm } from "../lib/contactForm";
 import { displayImage } from "../lib/media";
 import { CONTACT_EMAIL, PAGE_COPY, SOCIAL_LINKS } from "../lib/site";
@@ -109,6 +111,8 @@ export default function Contact() {
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
   const contactSrc = displayImage(settings?.contactImage) || localContact;
+  const calendlyUrl = settings?.calendly || settings?.socialLinks?.calendly || "";
+  const schedulingOn = hasCalendly(settings);
 
   const onChange = (event) => {
     const { name, value } = event.target;
@@ -161,7 +165,7 @@ export default function Contact() {
         </p>
         <div className="contactHeroActs">
           <a className="liquid is-solid" href={`mailto:${CONTACT_EMAIL}`} data-cursor="hover">Email me</a>
-          <a className="liquid is-line" href={bookCallHref()} target="_blank" rel="noreferrer" data-cursor="hover">Book a call</a>
+          <BookCallLink className="liquid is-line">Book a call</BookCallLink>
           {SOCIAL_LINKS.linkedin ? (
             <a className="liquid is-line" href={SOCIAL_LINKS.linkedin} target="_blank" rel="noreferrer" data-cursor="hover">LinkedIn</a>
           ) : null}
@@ -172,6 +176,9 @@ export default function Contact() {
         <span>Open to full-time, contract, and freelance</span>
         <span>· Usually replies within a day</span>
       </p>
+      {schedulingOn ? (
+        <CalendlyEmbed url={calendlyUrl} title="Book a call with Bodunde" />
+      ) : null}
       <section className={`contactLayout${contactSrc ? " has-image" : ""}`}>
         <div className="contactCopy">
           <div className="contactFormHead">
@@ -229,7 +236,11 @@ export default function Contact() {
           {contactSrc ? <Frame src={contactSrc} alt="Bodunde Emmanuel Olatunde" variant="cover" /> : null}
           <p className="contactAsideLabel">Email</p>
           <a className="contactMail" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-          <p className="contactAsideNote">Prefer WhatsApp or a short call? Use Book a call above.</p>
+          <p className="contactAsideNote">
+            {schedulingOn
+              ? "Prefer a live slot? Use Book a call or the scheduler above."
+              : "Prefer a short call? Use Book a call above once Calendly is connected."}
+          </p>
           <p className="contactAsideLabel">Elsewhere</p>
           <nav className="socialIcons" aria-label="Social">
             {SOCIAL.map(([label, href, Icon]) => (

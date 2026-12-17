@@ -195,5 +195,6 @@ collections:
           - { label: "X", name: "x", widget: "string", default: "https://x.com/royfromnigeria" }
           - { label: "Instagram", name: "instagram", widget: "string", default: "https://www.instagram.com/bndlabs" }
           - { label: "WhatsApp Number", name: "whatsapp_number", widget: "string", default: "09052321666" }
+          - { label: "Calendly", name: "calendly", widget: "string", default: "", hint: "Full scheduling link, e.g. https://calendly.com/your-name/30min — powers Book a call" }
           - { label: "LinkedIn", name: "linkedin", widget: "string", default: "https://www.linkedin.com/in/bodundeemmanuel" }
           - { label: "TikTok", name: "tiktok", widget: "string", default: "https://www.tiktok.com/@bndlabs" }
