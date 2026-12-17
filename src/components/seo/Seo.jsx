@@ -161,7 +161,7 @@ export default function Seo({
     upsertMeta('meta[name="twitter:image:src"]', { name: "twitter:image:src", content: ogImage });
     upsertMeta('meta[name="twitter:image:alt"]', { name: "twitter:image:alt", content: metaImageAlt });
     upsertMeta('meta[name="geo.region"]', { name: "geo.region", content: "NG-LA" });
-    upsertMeta('meta[name="geo.placename"]', { name: "geo.placename", content: "Ikorodu, Lagos" });
+    upsertMeta('meta[name="geo.placename"]', { name: "geo.placename", content: "Lagos, Nigeria" });
 
     upsertLink('link[rel="canonical"]', { rel: "canonical", href: canonicalUrl });
     upsertJsonLd("seo-person-schema", schemaValue);

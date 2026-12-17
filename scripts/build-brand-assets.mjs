@@ -62,7 +62,7 @@ const svgText = Buffer.from(`<svg width="${W}" height="${H}" xmlns="http://www.w
   <text x="80" y="346" fill="#121018" font-family="Georgia, 'Times New Roman', serif" font-size="68">Emmanuel</text>
 
   <text x="80" y="414" fill="#2F2A3A" font-family="Arial, Helvetica, sans-serif" font-size="23">Product Designer &#38; Software Engineer</text>
-  <text x="80" y="458" fill="#817A90" font-family="Arial, Helvetica, sans-serif" font-size="17">UI/UX · Full-Stack · Ikorodu, Lagos · Nigeria</text>
+  <text x="80" y="458" fill="#817A90" font-family="Arial, Helvetica, sans-serif" font-size="17">UI/UX · Full-Stack · Lagos · Nigeria</text>
 
   <text x="80" y="554" fill="#A39CB0" font-family="Arial, Helvetica, sans-serif" font-size="15">www.bndlabs.tech</text>
 </svg>`);
