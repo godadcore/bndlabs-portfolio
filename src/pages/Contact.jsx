@@ -15,7 +15,6 @@ import SectionDivider from "../components/motion/SectionDivider";
 import Seo from "../components/seo/Seo";
 import SocialLink from "../components/social/SocialLink";
 import BookCallLink from "../components/calendly/BookCallLink";
-import CalendlyEmbed from "../components/calendly/CalendlyEmbed";
 import { hasCalendly } from "../lib/bookCall";
 import { makeContactPayload, submitContactForm } from "../lib/contactForm";
 import { displayImage } from "../lib/media";
@@ -111,7 +110,6 @@ export default function Contact() {
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
   const contactSrc = displayImage(settings?.contactImage) || localContact;
-  const calendlyUrl = settings?.calendly || settings?.socialLinks?.calendly || "";
   const schedulingOn = hasCalendly(settings);
 
   const onChange = (event) => {
@@ -176,9 +174,6 @@ export default function Contact() {
         <span>Open to full-time, contract, and freelance</span>
         <span>· Usually replies within a day</span>
       </p>
-      {schedulingOn ? (
-        <CalendlyEmbed url={calendlyUrl} title="Book a call with Bodunde" />
-      ) : null}
       <section className={`contactLayout${contactSrc ? " has-image" : ""}`}>
         <div className="contactCopy">
           <div className="contactFormHead">
@@ -238,7 +233,7 @@ export default function Contact() {
           <a className="contactMail" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
           <p className="contactAsideNote">
             {schedulingOn
-              ? "Prefer a live slot? Use Book a call or the scheduler above."
+              ? "Prefer a live slot? Use Book a call — the calendar opens here without leaving the page."
               : "Prefer a short call? Use Book a call above once Calendly is connected."}
           </p>
           <p className="contactAsideLabel">Elsewhere</p>

@@ -1,9 +1,9 @@
 import { bookCallHref, hasCalendly } from "../../lib/bookCall";
 import { useSiteSettings } from "../../providers/siteSettingsContext";
-import { loadCalendlyAssets, openCalendlyPopup } from "./CalendlyEmbed";
+import { openCalendlyModal } from "./calendlyEvents";
 
 /**
- * Book a call CTA — opens Calendly popup when configured, else WhatsApp fallback.
+ * Book a call CTA — opens the site Calendly modal when configured.
  */
 export default function BookCallLink({
   className = "liquid is-solid",
@@ -18,15 +18,11 @@ export default function BookCallLink({
     <a
       className={className}
       href={href}
-      target="_blank"
-      rel="noreferrer"
       data-cursor="hover"
-      onMouseEnter={calendly ? loadCalendlyAssets : undefined}
-      onFocus={calendly ? loadCalendlyAssets : undefined}
       onClick={(event) => {
         if (!calendly) return;
         event.preventDefault();
-        openCalendlyPopup(href);
+        openCalendlyModal(href);
       }}
       {...rest}
     >

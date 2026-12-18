@@ -1,0 +1,104 @@
+.calendlyModal {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.calendlyModal.is-open {
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.calendlyModalBackdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: color-mix(in srgb, #0e1118 55%, transparent);
+  cursor: pointer;
+}
+
+.calendlyModalPanel {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(980px, 100%);
+  height: min(780px, calc(100vh - 40px));
+  border: 1.5px solid var(--text);
+  background: #fff;
+  box-shadow: 6px 6px 0 color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.calendlyModalHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1.5px solid var(--text);
+  background: color-mix(in srgb, var(--accent) 7%, #fff);
+}
+
+.calendlyModalHead .meta {
+  margin: 0 0 4px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font: 600 11px/1 "IBM Plex Mono", monospace;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.calendlyModalHead strong {
+  font: 800 20px/1.1 "Space Grotesk", sans-serif;
+  letter-spacing: -0.03em;
+  color: #121018;
+}
+
+.calendlyModalClose {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid var(--text);
+  background: #fff;
+  color: #121018;
+  font: 700 13px/1 "Space Grotesk", sans-serif;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+
+.calendlyModalClose:hover,
+.calendlyModalClose:focus-visible {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent, #fff);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.calendlyModalFrame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+
+@media (max-width: 767px) {
+  .calendlyModal {
+    padding: 12px;
+  }
+
+  .calendlyModalPanel {
+    height: calc(100vh - 24px);
+  }
+
+  .calendlyModalHead {
+    padding: 14px 16px;
+  }
+}

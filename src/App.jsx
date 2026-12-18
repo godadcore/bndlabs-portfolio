@@ -7,6 +7,7 @@ import Splash from "./components/intro/Splash.jsx";
 import Cursor from "./components/geo/Cursor.jsx";
 import ScrollRulers from "./components/motion/ScrollRulers.jsx";
 import SpotifyDock from "./components/motion/SpotifyDock.jsx";
+import CalendlyModal from "./components/calendly/CalendlyModal.jsx";
 import "./styles/experience.css";
 import "./styles/theme.css";
 import "./styles/geo-tokens.css";
@@ -146,6 +147,7 @@ export default function App() {
         <Header />
         <AnimatedRoutes />
         <SpotifyDock />
+        <CalendlyModal />
       </div>
     </MotionConfig>
   );
