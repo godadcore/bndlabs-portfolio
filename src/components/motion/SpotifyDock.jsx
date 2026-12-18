@@ -70,15 +70,19 @@ export default function SpotifyDock() {
   const loadedIdRef = useRef("");
   const indexRef = useRef(0);
   const retryRef = useRef(0);
+  const lastPosRef = useRef(0);
+  const advancingRef = useRef(false);
 
   const tracks = PLAYLIST.length
     ? PLAYLIST
     : [{ id: SPOTIFY_TRACK_ID, title: "Sound off", artist: "Add a track" }];
+  const tracksRef = useRef(tracks);
   const current = tracks[index] || tracks[0];
   const hasAudio = Boolean(current?.id || SPOTIFY_TRACK_ID);
   const activeId = current?.id || SPOTIFY_TRACK_ID;
 
   indexRef.current = index;
+  tracksRef.current = tracks;
 
   const clearRetry = () => {
     window.clearTimeout(retryRef.current);
@@ -132,6 +136,7 @@ export default function SpotifyDock() {
       if (autoplay) startPlayback();
       return;
     }
+    lastPosRef.current = 0;
     loadedIdRef.current = id;
     try {
       controller.loadUri(trackUri(id));
@@ -183,10 +188,35 @@ export default function SpotifyDock() {
             });
             controller.addListener("playback_update", (event) => {
               const paused = Boolean(event?.data?.isPaused);
+              const duration = Number(event?.data?.duration) || 0;
+              const position = Number(event?.data?.position) || 0;
               setPlaying(!paused);
               if (!paused) {
                 startedRef.current = true;
+                advancingRef.current = false;
                 clearRetry();
+                if (position > 400) lastPosRef.current = position;
+              }
+
+              const reachedEnd = duration > 0 && (
+                position >= duration - 280
+                || (paused && lastPosRef.current >= duration - 1400 && position < 900)
+              );
+              if (
+                reachedEnd
+                && wantPlayRef.current
+                && startedRef.current
+                && introDoneRef.current
+                && !advancingRef.current
+              ) {
+                advancingRef.current = true;
+                lastPosRef.current = 0;
+                startedRef.current = false;
+                wantPlayRef.current = true;
+                setIndex((value) => (value + 1) % Math.max(tracksRef.current.length, 1));
+                window.setTimeout(() => {
+                  advancingRef.current = false;
+                }, 900);
               }
             });
             controller.addListener("playback_started", () => {
@@ -261,6 +291,7 @@ export default function SpotifyDock() {
     if (!hasAudio) return;
     wantPlayRef.current = true;
     introDoneRef.current = true;
+    lastPosRef.current = 0;
     setIndex((value) => (value + 1) % tracks.length);
   };
 

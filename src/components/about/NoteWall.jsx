@@ -137,7 +137,10 @@ export default function NoteWall() {
                 key={note.id}
                 className={`wallNote is-${note.color}${note.liked ? " is-liked" : ""}`}
                 style={{ left: `${note.x}%`, top: `${note.y}%`, width: note.w }}
-                onPointerDown={(event) => onPointerDown(event, note)}
+                onPointerDown={(event) => {
+                  if (event.target.closest("button")) return;
+                  onPointerDown(event, note);
+                }}
               >
                 <p>{note.body}</p>
                 <footer>
@@ -146,6 +149,7 @@ export default function NoteWall() {
                     type="button"
                     aria-label={note.liked ? "Unlike note" : "Like note"}
                     aria-pressed={Boolean(note.liked)}
+                    onPointerDown={(event) => event.stopPropagation()}
                     onClick={(event) => {
                       event.stopPropagation();
                       setNotes(toggleWallLike(note.id));
