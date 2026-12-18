@@ -16,10 +16,10 @@ export default function CommentSheet({ target, title = "Comments" }) {
     };
   }, [target]);
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
-    const next = addComment(target, form);
-    setRows(next);
+    const next = await addComment(target, form);
+    setRows(Array.isArray(next) ? next : []);
     setForm({ name: "", body: "" });
     setOpen(false);
   };
@@ -27,7 +27,7 @@ export default function CommentSheet({ target, title = "Comments" }) {
   return (
     <div className="csComments">
       <div className="csCommentsHead">
-        <h3>{title}</h3>
+        <h3>{title}{rows.length ? ` · ${rows.length}` : ""}</h3>
         <button type="button" className="liquid is-line" onClick={() => setOpen(true)} data-cursor="hover">
           Leave a comment
         </button>

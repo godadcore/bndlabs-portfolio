@@ -6,6 +6,7 @@ import decapCallbackHandler from "./api/decap/callback.js";
 import sanityPostsHandler from "./api/sanity/posts.js";
 import sanityProjectsHandler from "./api/sanity/projects.js";
 import sanitySiteSettingsHandler from "./api/sanity/site-settings.js";
+import socialHandler from "./api/social.js";
 
 function decapAdminRewrite() {
   const rewriteRequest = (req, _res, next) => {
@@ -97,6 +98,7 @@ function vercelApiBridge() {
     ["/api/sanity/posts", sanityPostsHandler],
     ["/api/sanity/projects", sanityProjectsHandler],
     ["/api/sanity/site-settings", sanitySiteSettingsHandler],
+    ["/api/social", socialHandler],
   ]);
 
   const handleRequest = async (req, res, next) => {

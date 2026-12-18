@@ -13,7 +13,8 @@ import {
   withPlaygroundBreaks,
 } from "../../content/homePlayground";
 import BookCallLink from "../calendly/BookCallLink";
-import { projectImage } from "../../lib/media";
+import { presentImage, projectImage } from "../../lib/media";
+import { fetchReactionMaps, toggleLike } from "../../lib/reactions";
 import SectionDivider from "./SectionDivider";
 import { listedProjects, plain } from "./picks";
 
@@ -31,20 +32,34 @@ const KIND_LABEL = {
 const ALL_LIMIT = 15;
 const FILTER_LIMIT = 12;
 
-/**
- * Single-project preview only.
- * CMS note: later each project will expose its own highlight gallery;
- * for now we show the project's cover image — never other projects.
- */
+function playgroundShots(project) {
+  const shots = [];
+  const push = (src, alt) => {
+    const next = presentImage(src);
+    if (!next || shots.some((item) => item.src === next)) return;
+    shots.push({ src: next, alt: alt || plain(project.title) });
+  };
+  push(projectImage(project), plain(project.title));
+  for (const item of project.gallery || []) {
+    push(item?.src, item?.alt);
+  }
+  return shots;
+}
+
 function PlayViewer({ item, onClose, reduced }) {
   const live = item ? projectLiveUrl(item) : "";
   const prototype = item ? projectPrototypeUrl(item) : "";
   const label = item ? (KIND_LABEL[item.kind] || item.kind) : "";
+  const shots = item?.shots?.length ? item.shots : item?.src ? [{ src: item.src, alt: plain(item.title) }] : [];
+  const [index, setIndex] = useState(0);
+  const active = shots[Math.min(index, Math.max(shots.length - 1, 0))] || shots[0];
 
   useEffect(() => {
     if (!item) return undefined;
     const onKey = (event) => {
       if (event.key === "Escape") onClose();
+      if (event.key === "ArrowRight") setIndex((value) => (shots.length ? (value + 1) % shots.length : 0));
+      if (event.key === "ArrowLeft") setIndex((value) => (shots.length ? (value - 1 + shots.length) % shots.length : 0));
     };
     window.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
@@ -53,7 +68,7 @@ function PlayViewer({ item, onClose, reduced }) {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [item, onClose]);
+  }, [item, onClose, shots.length]);
 
   if (!item) return null;
 
@@ -97,10 +112,53 @@ function PlayViewer({ item, onClose, reduced }) {
           </div>
         </header>
 
-        <div className="pjvStage is-solo">
+        <div className={`pjvStage${shots.length > 1 ? "" : " is-solo"}`}>
+          {shots.length > 1 ? (
+            <button
+              type="button"
+              className="pjvNav is-prev"
+              aria-label="Previous picture"
+              onClick={() => setIndex((value) => (value - 1 + shots.length) % shots.length)}
+            >
+              <i className="fi fi-rs-angle-left" aria-hidden="true" />
+            </button>
+          ) : null}
           <div className={`pjvFrame is-${item.kind}`}>
-            <img src={item.src} alt={plain(item.title)} />
+            {active ? <img src={active.src} alt={active.alt} /> : null}
           </div>
+          {shots.length > 1 ? (
+            <button
+              type="button"
+              className="pjvNav is-next"
+              aria-label="Next picture"
+              onClick={() => setIndex((value) => (value + 1) % shots.length)}
+            >
+              <i className="fi fi-rs-angle-right" aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
+
+        {shots.length > 1 ? (
+          <div className="pjvThumbs" role="listbox" aria-label="Project pictures">
+            {shots.map((shot, shotIndex) => (
+              <button
+                key={`${shot.src}-${shotIndex}`}
+                type="button"
+                role="option"
+                aria-selected={shotIndex === index}
+                className={shotIndex === index ? "is-on" : ""}
+                onClick={() => setIndex(shotIndex)}
+              >
+                <img src={shot.src} alt="" />
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        <div className="pjvBot">
+          <p className="pjvCount">
+            {shots.length > 1 ? `${index + 1} / ${shots.length}` : "1 picture"}
+          </p>
         </div>
       </motion.div>
     </div>
@@ -112,16 +170,19 @@ export default function Playground({ projects }) {
   const [filter, setFilter] = useState("all");
   const [dock, setDock] = useState(false);
   const [likes, setLikes] = useState({});
+  const [likeCounts, setLikeCounts] = useState({});
   const [lite, setLite] = useState(null);
   const reduced = useReducedMotion();
 
   const cards = useMemo(() => sortPlayground(listedProjects(projects).map((project) => {
     const kind = playgroundKind({ ...project, discipline: projectDiscipline(project) });
+    const shots = playgroundShots(project);
     return {
       ...project,
       kind,
       live: isLiveProject(project),
-      src: projectImage(project),
+      src: shots[0]?.src || projectImage(project),
+      shots,
     };
   }).filter((item) => item.src)), [projects]);
 
@@ -139,13 +200,24 @@ export default function Playground({ projects }) {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    fetchReactionMaps().then((stored) => {
+      if (!active) return;
+      setLikes(stored.likes || {});
+      setLikeCounts(stored.counts || {});
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const setFilterQuiet = (id) => {
     if (id === filter) return;
     const y = window.scrollY;
     const lock = () => {
       if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
     };
-    // Keep page pinned while the grid reflows (no jump on All → Mobile).
     document.documentElement.style.overflowAnchor = "none";
     setFilter(id);
     lock();
@@ -164,9 +236,8 @@ export default function Playground({ projects }) {
 
   const openCard = (item) => {
     const live = projectLiveUrl(item);
-    // Live websites open directly — Mercy pattern.
-    if (item.kind === "website" && live) {
-      window.open(live, "_blank", "noopener,noreferrer");
+    if (live) {
+      window.location.assign(live);
       return;
     }
     setLite(item);
@@ -190,6 +261,7 @@ export default function Playground({ projects }) {
                 return <div key={item.key} className="playBreak" aria-hidden="true" />;
               }
               const on = Boolean(likes[item.slug]);
+              const count = Number(likeCounts[item.slug] || 0);
               return (
                 <motion.article
                   key={item.slug}
@@ -220,10 +292,18 @@ export default function Playground({ projects }) {
                       aria-label={on ? "Unlike" : "Like"}
                       title={on ? "Unlike" : "Like"}
                       aria-pressed={on}
-                      onClick={() => setLikes((map) => ({ ...map, [item.slug]: !map[item.slug] }))}
+                      onClick={() => {
+                        const state = toggleLike(item.slug);
+                        setLikes((map) => ({ ...map, [item.slug]: state.liked }));
+                        setLikeCounts((map) => ({ ...map, [item.slug]: state.count }));
+                        fetchReactionMaps().then((stored) => {
+                          setLikes(stored.likes || {});
+                          setLikeCounts(stored.counts || {});
+                        });
+                      }}
                     >
                       <LikeHeart on={on} />
-                      <span>{on ? 1 : 0}</span>
+                      <span>{count}</span>
                     </button>
                   </div>
                 </motion.article>
@@ -259,7 +339,7 @@ export default function Playground({ projects }) {
       </div>
       <AnimatePresence>
         {lite ? (
-          <PlayViewer item={lite} onClose={() => setLite(null)} reduced={Boolean(reduced)} />
+          <PlayViewer key={lite.slug} item={lite} onClose={() => setLite(null)} reduced={Boolean(reduced)} />
         ) : null}
       </AnimatePresence>
       <SectionDivider />

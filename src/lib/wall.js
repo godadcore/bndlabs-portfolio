@@ -1,4 +1,4 @@
-import { getSupabase } from "./supabase";
+import { getSocialSnapshot, postSocial } from "./social";
 
 const KEY = "bndlabs.wall.v2";
 const SEED = [
@@ -11,6 +11,7 @@ const SEED = [
     y: 12,
     w: 220,
     liked: false,
+    likedCount: 0,
     createdAt: "2026-01-01T00:00:00.000Z",
     seed: true,
   },
@@ -23,6 +24,7 @@ const SEED = [
     y: 28,
     w: 240,
     liked: false,
+    likedCount: 0,
     createdAt: "2026-01-02T00:00:00.000Z",
     seed: true,
   },
@@ -50,19 +52,24 @@ function write(data) {
   }
 }
 
-function mapRemote(row) {
+function withSeeds(notes) {
+  const remote = Array.isArray(notes) ? notes.filter((note) => !note.seed) : [];
+  return [...remote, ...SEED];
+}
+
+function mapNote(note, likedMap = {}) {
   return {
-    id: row.id,
-    name: row.name || "Anonymous",
-    body: row.body || "",
-    color: COLORS.includes(row.color) ? row.color : "lilac",
-    x: Number(row.x) || 12,
-    y: Number(row.y) || 12,
-    w: Number(row.w) || 220,
-    liked: false,
-    likedCount: Number(row.liked_count) || 0,
-    createdAt: row.created_at || new Date().toISOString(),
-    remote: true,
+    id: note.id,
+    name: note.name || "Anonymous",
+    body: note.body || "",
+    color: COLORS.includes(note.color) ? note.color : "lilac",
+    x: Number(note.x) || 12,
+    y: Number(note.y) || 12,
+    w: Number(note.w) || 220,
+    liked: Boolean(likedMap[note.id] ?? note.liked),
+    likedCount: Number(note.likedCount) || 0,
+    createdAt: note.createdAt || new Date().toISOString(),
+    seed: Boolean(note.seed),
   };
 }
 
@@ -78,22 +85,15 @@ export function saveWallNotes(notes) {
   write({ notes });
 }
 
-/** Prefer approved remote notes when Supabase is configured; else local. */
 export async function fetchWallNotes() {
-  const supabase = await getSupabase();
-  if (!supabase) return loadWallNotes();
-  const { data, error } = await supabase
-    .from("wall_notes")
-    .select("id,name,body,color,x,y,w,liked_count,created_at")
-    .eq("approved", true)
-    .order("created_at", { ascending: false })
-    .limit(120);
-  if (error || !Array.isArray(data)) return loadWallNotes();
-  const remote = data.map(mapRemote);
-  const localOnly = loadWallNotes().filter((note) => note.local && !note.seed);
-  const merged = [...localOnly, ...remote];
-  saveWallNotes(merged.length ? merged : SEED);
-  return merged.length ? merged : SEED;
+  try {
+    const snapshot = await getSocialSnapshot({ force: true });
+    const notes = withSeeds(snapshot.wall).map((note) => mapNote(note, snapshot.wallLiked));
+    saveWallNotes(notes);
+    return notes;
+  } catch {
+    return loadWallNotes();
+  }
 }
 
 export function addWallNote({ name, body, color }) {
@@ -107,40 +107,55 @@ export function addWallNote({ name, body, color }) {
     y: 8 + Math.random() * 50,
     w: 200 + Math.random() * 40,
     liked: false,
+    likedCount: 0,
     createdAt: new Date().toISOString(),
-    local: true,
   };
-  if (!note.body) return notes;
-  const next = [note, ...notes];
+  if (!note.body) return Promise.resolve(notes);
+  const next = [note, ...notes.filter((item) => item.id !== note.id)];
   saveWallNotes(next);
-  void pushWallNote(note);
-  return next;
-}
-
-async function pushWallNote(note) {
-  const supabase = await getSupabase();
-  if (!supabase) return;
-  await supabase.from("wall_notes").insert({
+  return postSocial({
+    action: "wall-add",
     name: note.name,
     body: note.body,
     color: note.color,
     x: note.x,
     y: note.y,
     w: note.w,
-    approved: false,
-  });
+  })
+    .then((snapshot) => {
+      const merged = withSeeds(snapshot.wall).map((item) => mapNote(item, snapshot.wallLiked));
+      saveWallNotes(merged);
+      return merged;
+    })
+    .catch(() => next);
 }
 
 export function updateWallNote(id, patch) {
   const next = loadWallNotes().map((note) => (note.id === id ? { ...note, ...patch } : note));
   saveWallNotes(next);
+  if (patch && (patch.x != null || patch.y != null) && !String(id).startsWith("seed-")) {
+    void postSocial({ action: "wall-move", id, x: patch.x, y: patch.y }).catch(() => undefined);
+  }
   return next;
 }
 
 export function toggleWallLike(id) {
-  const next = loadWallNotes().map((note) => (
-    note.id === id ? { ...note, liked: !note.liked } : note
-  ));
+  const current = loadWallNotes();
+  const target = current.find((note) => note.id === id);
+  const liked = !target?.liked;
+  const next = current.map((note) => {
+    if (note.id !== id) return note;
+    const likedCount = Math.max(0, (Number(note.likedCount) || 0) + (liked ? 1 : -1));
+    return { ...note, liked, likedCount };
+  });
   saveWallNotes(next);
+  if (!String(id).startsWith("seed-")) {
+    void postSocial({ action: "wall-like", id, liked })
+      .then((snapshot) => {
+        const merged = withSeeds(snapshot.wall).map((note) => mapNote(note, snapshot.wallLiked));
+        saveWallNotes(merged);
+      })
+      .catch(() => undefined);
+  }
   return next;
 }

@@ -296,9 +296,16 @@ function BlogPostContent({ slug }) {
         schema={post ? buildBlogPostSchema(post, siteSettings) : undefined}
       />
 
-      <div className="notesDetailShell">
+      <div className="mercyShell pageFrame notesDetailShell">
         {post && hasContent ? (
           <>
+            <nav className="notesCrumbs" aria-label="Breadcrumb">
+              <Link to="/">Home</Link>
+              <span aria-hidden>/</span>
+              <Link to="/notes">Notes</Link>
+              <span aria-hidden>/</span>
+              <span className="is-here">{plain(post.title)}</span>
+            </nav>
             <header className="notesDetailIntro">
               <BackMark to="/notes" label="Notes" />
               <p className="meta">{categoryLabel || "Note"}</p>
@@ -367,6 +374,11 @@ function BlogPostContent({ slug }) {
           </>
         ) : (
           <header className="notesDetailIntro">
+            <nav className="notesCrumbs" aria-label="Breadcrumb">
+              <Link to="/">Home</Link>
+              <span aria-hidden>/</span>
+              <Link to="/notes">Notes</Link>
+            </nav>
             <BackMark to="/notes" label="Notes" />
             <h1 className="notesDetailTitle">{isLoading ? "Loading note" : "This note isn’t here."}</h1>
             <p className="noteLead">{isLoading ? "One moment." : "It may have moved, or it hasn’t been published yet. Try the notes list."}</p>

@@ -395,6 +395,10 @@ export default function ProjectStory({ slug }) {
     const state = toggleLike(likeKey);
     setLiked(state.liked);
     setLikeCount(state.count);
+    fetchLikeCount(likeKey).then((next) => {
+      setLiked(next.liked);
+      setLikeCount(next.count);
+    });
   };
 
   return (

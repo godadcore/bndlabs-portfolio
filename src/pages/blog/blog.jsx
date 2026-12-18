@@ -38,6 +38,11 @@ export default function Blog() {
         canonicalPath="/notes"
       />
       <div className="mercyShell pageFrame pageStack">
+        <nav className="notesCrumbs" aria-label="Breadcrumb">
+          <Link to="/">Home</Link>
+          <span aria-hidden>/</span>
+          <span className="is-here">Notes</span>
+        </nav>
         <header className="notesHero">
           <div className="notesHeroTop">
             <div>

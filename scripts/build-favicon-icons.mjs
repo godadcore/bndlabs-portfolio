@@ -14,8 +14,8 @@ const markSvg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 
   <path fill="url(#g)" d="${MARK_PATH}"/>
 </svg>`);
 
-/** Transparent favicon PNGs — mark only, centered, ~22% padding */
-async function makeTransparentIcon(size, padRatio = 0.22) {
+/** Transparent favicon PNGs — mark only, centered, ~34% padding */
+async function makeTransparentIcon(size, padRatio = 0.28) {
   const inner = Math.round(size * (1 - padRatio * 2));
   const scale = Math.min(inner / 72, inner / 86);
   const mw = Math.round(72 * scale);
@@ -46,7 +46,7 @@ await makeTransparentIcon(32);
 // Apple touch: iOS paints black behind alpha — use soft light plate matching OG
 {
   const size = 180;
-  const padRatio = 0.22;
+  const padRatio = 0.28;
   const inner = Math.round(size * (1 - padRatio * 2));
   const scale = Math.min(inner / 72, inner / 86);
   const mw = Math.round(72 * scale);
@@ -69,7 +69,7 @@ await makeTransparentIcon(32);
 
 // Transparent SVG favicon (no background rect)
 const size = 64;
-const padRatio = 0.22;
+const padRatio = 0.28;
 const inner = size * (1 - padRatio * 2);
 const scale = Math.min(inner / 72, inner / 86);
 const mw = 72 * scale;
@@ -94,9 +94,5 @@ const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" 
 `;
 
 writeFileSync("public/favicon.svg", faviconSvg);
-writeFileSync(
-  "public/brand-icon.svg",
-  faviconSvg.replace(/bndFavGrad/g, "bndBrandGrad")
-);
 
 console.log("transparent favicon set written", { scale: scale.toFixed(4), left: left.toFixed(2), top: top.toFixed(2) });

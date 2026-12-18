@@ -7,12 +7,50 @@
   padding-bottom: 48px;
 }
 
+.notesCrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 24px 0 0;
+  font: 500 12px/1.3 "IBM Plex Mono", monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.notesCrumbs a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.notesCrumbs a:hover,
+.notesCrumbs a:focus-visible {
+  color: var(--accent);
+  outline: none;
+}
+
+.notesCrumbs .is-here {
+  color: var(--text);
+  max-width: 42ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notesPage .notesHero,
+.notesDetail .notesDetailIntro {
+  border: 1.5px solid var(--text);
+  background: var(--surface);
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent) 35%, transparent);
+  padding: 22px 20px;
+}
+
 .notesHero {
   display: grid;
   gap: 12px;
-  padding: 28px 0 20px;
-  border-bottom: 1.5px solid var(--text);
-  margin-bottom: 4px;
+  padding: 22px 20px;
+  margin: 16px 0 4px;
 }
 
 .notesHero .meta,
@@ -158,15 +196,15 @@
 
 /* —— Note detail —— */
 .notesDetail .notesDetailShell {
-  width: min(920px, calc(100% - 40px));
+  width: min(1320px, calc(100% - clamp(20px, 5vw, 56px) * 2));
   margin-inline: auto;
 }
 
 .notesDetail .notesDetailIntro {
   display: grid;
   gap: 16px;
-  padding: 28px 0 22px;
-  border-bottom: 1.5px solid var(--text);
+  margin-top: 16px;
+  padding: 22px 20px;
 }
 
 .notesDetail .notesDetailTitle {

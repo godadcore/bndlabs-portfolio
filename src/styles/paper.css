@@ -933,27 +933,37 @@ header.siteNav .menuToggle:focus-visible {
 .backMark {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   margin: 0 0 var(--space-4);
 }
 
 .backMarkBox {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 42px;
+  height: 42px;
   flex: none;
   border: 1.5px solid var(--text);
   border-radius: 0;
-  background: transparent;
+  background: var(--surface, transparent);
   color: var(--text);
   text-decoration: none;
+  box-shadow: none;
+  transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.backMarkBox i {
+  font-size: 16px;
+  line-height: 1;
 }
 
 .backMarkBox:hover,
 .backMarkBox:focus-visible {
-  background: var(--hover-bg);
-  color: var(--hover-text);
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: 3px 3px 0 var(--accent);
+  transform: translate(-1px, -1px);
+  outline: none;
 }
 
 .pageIntro .backMark h1,

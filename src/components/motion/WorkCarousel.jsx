@@ -4,7 +4,7 @@ import { useReducedMotion } from "motion/react";
 import OptimizedImage from "../shared/OptimizedImage";
 import BookCallLink from "../calendly/BookCallLink";
 import { projectImage } from "../../lib/media";
-import { loadReactions, saveComments, saveLikes } from "../../lib/reactions";
+import { addComment, fetchReactionMaps, toggleLike } from "../../lib/reactions";
 import { SITE_URL } from "../../lib/site";
 import SectionDivider from "./SectionDivider";
 import ShareSheet from "./ShareSheet";
@@ -18,6 +18,7 @@ export default function WorkCarousel({ projects }) {
   const count = picks.length;
   const [index, setIndex] = useState(0);
   const [liked, setLiked] = useState({});
+  const [likeCounts, setLikeCounts] = useState({});
   const [shareOpen, setShareOpen] = useState(false);
   const [commentOpen, setCommentOpen] = useState(false);
   const [comments, setComments] = useState({});
@@ -29,9 +30,16 @@ export default function WorkCarousel({ projects }) {
   const advancing = useRef(false);
 
   useEffect(() => {
-    const stored = loadReactions();
-    setLiked(stored.likes || {});
-    setComments(stored.comments || {});
+    let active = true;
+    fetchReactionMaps().then((stored) => {
+      if (!active) return;
+      setLiked(stored.likes || {});
+      setLikeCounts(stored.counts || {});
+      setComments(stored.comments || {});
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const go = (delta) => {
@@ -65,6 +73,8 @@ export default function WorkCarousel({ projects }) {
 
   const shareUrl = `${SITE_URL}/work/${active.slug}`;
   const isLiked = Boolean(liked[active.slug]);
+  const likeCount = Number(likeCounts[active.slug] || (isLiked ? 1 : 0));
+  const commentTotal = (comments[active.slug] || []).length;
   const activeClip = clipSource(active);
 
   return (
@@ -164,18 +174,23 @@ export default function WorkCarousel({ projects }) {
                         aria-label={isLiked ? "Unlike" : "Like"}
                         aria-pressed={isLiked}
                         className={`lkBtn${isLiked ? " is-on" : ""}`}
-                        onClick={() => setLiked((map) => {
-                          const next = { ...map, [project.slug]: !map[project.slug] };
-                          saveLikes(next);
-                          return next;
-                        })}
+                        onClick={() => {
+                          const state = toggleLike(project.slug);
+                          setLiked((map) => ({ ...map, [project.slug]: state.liked }));
+                          setLikeCounts((map) => ({ ...map, [project.slug]: state.count }));
+                          fetchReactionMaps().then((stored) => {
+                            setLiked(stored.likes || {});
+                            setLikeCounts(stored.counts || {});
+                            setComments(stored.comments || {});
+                          });
+                        }}
                       >
                         <i className={isLiked ? "fi fi-ss-heart" : "fi fi-rs-heart"} />
-                        <span>{isLiked ? 1 : 0}</span>
+                        <span>{likeCount}</span>
                       </button>
                       <button type="button" aria-label="Comment" className="lkBtn" onClick={() => setCommentOpen(true)}>
                         <i className="fi fi-rs-comment" />
-                        <span>{(comments[project.slug] || []).length}</span>
+                        <span>{commentTotal}</span>
                       </button>
                       <button type="button" aria-label="Share" className="lkBtn shareBtn" onClick={() => setShareOpen(true)}>
                         <i className="fi fi-rs-paper-plane" />
@@ -241,24 +256,13 @@ export default function WorkCarousel({ projects }) {
             </ul>
             <form
               className="commentForm"
-              onSubmit={(event) => {
+              onSubmit={async (event) => {
                 event.preventDefault();
                 const name = draft.name.trim() || "Guest";
                 const text = draft.text.trim();
                 if (!text) return;
-                const next = {
-                  id: `${Date.now()}`,
-                  name,
-                  text,
-                };
-                setComments((map) => {
-                  const updated = {
-                    ...map,
-                    [active.slug]: [...(map[active.slug] || []), next],
-                  };
-                  saveComments(updated);
-                  return updated;
-                });
+                const next = await addComment(active.slug, { name, body: text });
+                setComments((map) => ({ ...map, [active.slug]: next }));
                 setDraft({ name: "", text: "" });
               }}
             >

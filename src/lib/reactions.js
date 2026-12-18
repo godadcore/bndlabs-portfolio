@@ -1,6 +1,12 @@
-import { getSupabase } from "./supabase";
+import { commentCount, getSocialSnapshot, postSocial } from "./social";
 
 const KEY = "bndlabs.reactions.v1";
+let inflight = Promise.resolve();
+
+function track(promise) {
+  inflight = Promise.resolve(promise).catch(() => undefined);
+  return promise;
+}
 
 function read() {
   try {
@@ -19,6 +25,17 @@ function write(next) {
   }
 }
 
+function normalizeComment(row) {
+  const body = String(row?.body || row?.text || "").trim();
+  return {
+    id: row?.id || `c-${Date.now()}`,
+    name: row?.name || "Anonymous",
+    body,
+    text: body,
+    createdAt: row?.createdAt || row?.created_at || "",
+  };
+}
+
 export function loadReactions() {
   return read();
 }
@@ -35,112 +52,137 @@ export function saveComments(comments) {
   write(data);
 }
 
-/** Toggle a like key and keep a simple count map for UI. */
+export function getLikeState(key) {
+  const data = read();
+  return {
+    liked: Boolean(data.likes?.[key]),
+    count: Number(data.counts?.[key] || 0),
+  };
+}
+
+export function getCommentCount(key) {
+  const data = read();
+  const rows = data.comments?.[key];
+  return Array.isArray(rows) ? rows.length : 0;
+}
+
+function applySnapshot(snapshot) {
+  if (!snapshot) return read();
+  const data = read();
+  const likes = { ...(data.likes || {}) };
+  for (const [key, on] of Object.entries(snapshot.liked || {})) {
+    likes[key] = Boolean(on);
+  }
+  const counts = { ...(data.counts || {}), ...(snapshot.likes || {}) };
+  const comments = { ...(data.comments || {}) };
+  for (const [target, rows] of Object.entries(snapshot.comments || {})) {
+    comments[target] = (Array.isArray(rows) ? rows : []).map(normalizeComment);
+  }
+  const next = { ...data, likes, counts, comments };
+  write(next);
+  return next;
+}
+
+export async function hydrateReactions() {
+  await inflight;
+  const snapshot = await getSocialSnapshot({ force: true });
+  return applySnapshot(snapshot);
+}
+
 export function toggleLike(key) {
   const data = read();
   const likes = { ...(data.likes || {}) };
   const counts = { ...(data.counts || {}) };
   const on = !likes[key];
   likes[key] = on;
-  counts[key] = Math.max(0, (counts[key] || 0) + (on ? 1 : -1));
-  if (!on && counts[key] === 0) delete counts[key];
+  counts[key] = Math.max(0, (Number(counts[key]) || 0) + (on ? 1 : -1));
+  if (!counts[key]) delete counts[key];
   write({ ...data, likes, counts });
-  void syncLikeCount(key, counts[key] || 0);
+  track(
+    postSocial({ action: "like", key, liked: on }).then((snapshot) => applySnapshot(snapshot)),
+  );
   return { liked: on, count: counts[key] || 0 };
-}
-
-export function getLikeState(key) {
-  const data = read();
-  return {
-    liked: Boolean(data.likes?.[key]),
-    count: Number(data.counts?.[key] || (data.likes?.[key] ? 1 : 0)),
-  };
 }
 
 export async function fetchLikeCount(key) {
   const local = getLikeState(key);
-  const supabase = await getSupabase();
-  if (!supabase) return local;
-  const { data, error } = await supabase
-    .from("reaction_likes")
-    .select("count")
-    .eq("target", key)
-    .maybeSingle();
-  if (error || data == null) return local;
-  const count = Math.max(local.count, Number(data.count) || 0);
-  const stored = read();
-  stored.counts = { ...(stored.counts || {}), [key]: count };
-  write(stored);
-  return { liked: local.liked, count };
+  try {
+    await inflight;
+    const snapshot = await getSocialSnapshot({ force: true });
+    applySnapshot(snapshot);
+    return {
+      liked: Boolean(snapshot.liked?.[key] ?? local.liked),
+      count: Number(snapshot.likes?.[key] || 0),
+    };
+  } catch {
+    return local;
+  }
 }
 
-async function syncLikeCount(key, count) {
-  const supabase = await getSupabase();
-  if (!supabase) return;
-  await supabase.from("reaction_likes").upsert({
-    target: key,
-    count,
-    updated_at: new Date().toISOString(),
-  });
+export async function fetchReactionMaps() {
+  await inflight;
+  const snapshot = await getSocialSnapshot({ force: true });
+  const stored = applySnapshot(snapshot);
+  return {
+    likes: stored.likes || {},
+    counts: stored.counts || {},
+    comments: stored.comments || {},
+    commentCounts: snapshot.commentCounts || {},
+  };
 }
 
 export function listComments(target) {
   const all = read().comments || {};
   const rows = all[target];
-  return Array.isArray(rows) ? rows : [];
+  return Array.isArray(rows) ? rows.map(normalizeComment) : [];
 }
 
 export async function fetchComments(target) {
   const local = listComments(target);
-  const supabase = await getSupabase();
-  if (!supabase) return local;
-  const { data, error } = await supabase
-    .from("reaction_comments")
-    .select("id,name,body,created_at")
-    .eq("target", target)
-    .order("created_at", { ascending: false })
-    .limit(100);
-  if (error || !Array.isArray(data)) return local;
-  const remote = data.map((row) => ({
-    id: row.id,
-    name: row.name || "Anonymous",
-    body: row.body || "",
-    createdAt: row.created_at,
-    remote: true,
-  }));
-  const localOnly = local.filter((row) => row.local);
-  const merged = [...localOnly, ...remote];
-  const stored = read();
-  stored.comments = { ...(stored.comments || {}), [target]: merged };
-  write(stored);
-  return merged;
+  try {
+    const snapshot = await getSocialSnapshot();
+    applySnapshot(snapshot);
+    const remote = snapshot.comments?.[target];
+    if (Array.isArray(remote)) return remote.map(normalizeComment);
+  } catch {
+    /* keep local */
+  }
+  return local;
 }
 
-export function addComment(target, { name, body }) {
+export async function fetchCommentCount(target) {
+  try {
+    const snapshot = await getSocialSnapshot();
+    return commentCount(target, snapshot);
+  } catch {
+    return getCommentCount(target);
+  }
+}
+
+export function addComment(target, { name, body, text }) {
   const data = read();
   const comments = { ...(data.comments || {}) };
   const rows = Array.isArray(comments[target]) ? comments[target] : [];
-  const entry = {
+  const value = String(body || text || "").trim().slice(0, 500);
+  const entry = normalizeComment({
     id: `c-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     name: String(name || "Anonymous").trim().slice(0, 40) || "Anonymous",
-    body: String(body || "").trim().slice(0, 500),
+    body: value,
     createdAt: new Date().toISOString(),
-    local: true,
-  };
-  if (!entry.body) return rows;
-  const next = [entry, ...rows].slice(0, 100);
+  });
+  if (!entry.body) return Promise.resolve(rows.map(normalizeComment));
+  const next = [entry, ...rows.map(normalizeComment)].slice(0, 120);
   comments[target] = next;
   write({ ...data, comments });
-  void pushComment(target, entry);
-  return next;
-}
-
-async function pushComment(target, entry) {
-  const supabase = await getSupabase();
-  if (!supabase) return;
-  await supabase.from("reaction_comments").insert({
+  return track(postSocial({
+    action: "comment",
     target,
     name: entry.name,
     body: entry.body,
-  });
+  }))
+    .then((snapshot) => {
+      applySnapshot(snapshot);
+      return (snapshot.comments?.[target] || next).map(normalizeComment);
+    })
+    .catch(() => next);
 }

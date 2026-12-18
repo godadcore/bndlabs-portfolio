@@ -69,10 +69,10 @@ export default function NoteWall() {
     dragRef.current = null;
   };
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
-    const next = addWallNote(form);
-    setNotes(next);
+    const next = await addWallNote(form);
+    setNotes(Array.isArray(next) ? next : []);
     setForm({ name: "", body: "", color: form.color });
     setOpen(false);
   };
@@ -151,7 +151,7 @@ export default function NoteWall() {
                       setNotes(toggleWallLike(note.id));
                     }}
                   >
-                    ♥
+                    ♥ {note.likedCount ? note.likedCount : ""}
                   </button>
                 </footer>
               </article>

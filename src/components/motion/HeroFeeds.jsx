@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { projectImage } from "../../lib/media";
-import { loadReactions, saveLikes } from "../../lib/reactions";
+import { fetchReactionMaps, toggleLike } from "../../lib/reactions";
 import { SITE_URL } from "../../lib/site";
 import ShareSheet from "./ShareSheet";
 import { listedProjects, plain, projectTag } from "./picks";
 
 function ShotCard({ item, onReact }) {
   const liked = item.liked;
+  const likeCount = Number(item.likeCount || 0);
+  const commentTotal = Number(item.commentCount || 0);
   return (
     <figure className="feedShot">
       <header>
@@ -26,9 +28,11 @@ function ShotCard({ item, onReact }) {
           onClick={() => onReact(item.slug, "like")}
         >
           <i className={liked ? "fi fi-ss-heart" : "fi fi-rs-heart"} />
+          <span>{likeCount}</span>
         </button>
         <button type="button" aria-label="Comment" onClick={() => onReact(item.slug, "chat")}>
           <i className="fi fi-rs-comment" />
+          <span>{commentTotal}</span>
         </button>
         <button type="button" aria-label="Share" onClick={() => onReact(item.slug, "share")}>
           <i className="fi fi-rs-paper-plane" />
@@ -50,11 +54,25 @@ export default function HeroFeeds({ projects }) {
     .filter((item) => item.src)
     .slice(0, 8);
   const [likes, setLikes] = useState({});
+  const [likeCounts, setLikeCounts] = useState({});
+  const [commentCounts, setCommentCounts] = useState({});
   const [shareItem, setShareItem] = useState(null);
 
   useEffect(() => {
-    const stored = loadReactions();
-    setLikes(stored.likes || {});
+    let active = true;
+    fetchReactionMaps().then((stored) => {
+      if (!active) return;
+      setLikes(stored.likes || {});
+      setLikeCounts(stored.counts || {});
+      const nextComments = {};
+      for (const [key, rows] of Object.entries(stored.comments || {})) {
+        nextComments[key] = Array.isArray(rows) ? rows.length : 0;
+      }
+      setCommentCounts(nextComments);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -79,17 +97,24 @@ export default function HeroFeeds({ projects }) {
 
   if (base.length < 2) return null;
 
-  const shots = base.map((item) => ({ ...item, liked: Boolean(likes[item.slug]) }));
+  const shots = base.map((item) => ({
+    ...item,
+    liked: Boolean(likes[item.slug]),
+    likeCount: Number(likeCounts[item.slug] || 0),
+    commentCount: Number(commentCounts[item.slug] || 0),
+  }));
   const left = [...shots, ...shots];
   const right = [...shots].reverse();
   const rightLoop = [...right, ...right];
 
   const onReact = (slug, kind) => {
     if (kind === "like") {
-      setLikes((map) => {
-        const next = { ...map, [slug]: !map[slug] };
-        saveLikes(next);
-        return next;
+      const state = toggleLike(slug);
+      setLikes((map) => ({ ...map, [slug]: state.liked }));
+      setLikeCounts((map) => ({ ...map, [slug]: state.count }));
+      fetchReactionMaps().then((stored) => {
+        setLikes(stored.likes || {});
+        setLikeCounts(stored.counts || {});
       });
       return;
     }
